@@ -715,6 +715,8 @@ body.focus .tabs{display:none}
     if(!tr.start&&!locked&&now>start+5*MIN){start=nextRun(now);late=true;}
     return {got:tr.got||nextRecv(tr.sent),gotOk:!!tr.got,start:start,started:!!tr.start,late:late,locked:locked};}
   function short(t){return String(t||'').replace(/\s*[\u{1F300}-\u{1FAFF}☀-➿][‍️⬛]*.*$/u,'').replace(/[，｜：？].*$/,'').slice(0,10);}
+  /* 12-04 Benson：原來研究所選題只顯示短標題「原來 X 是這樣發明出來的」，⛔ 顯示 plain 長句（太長又暴雷） */
+  function topicHead(tp){var t=cleanTitle(tp.title);return /^原來.+發明出來的/.test(t)?t:(tp.plain||tp.title);}
   function cleanTitle(t){return String(t||'').replace(/\s*[\u{1F300}-\u{1FAFF}☀-➿][‍️⬛\u{1F300}-\u{1FAFF}]*\s*$/u,'');}
   var PHASE={script:'照你的意見改稿',voice:'重新配音剪輯',qa:'品管',make:'重新出片'};
   function phaseName(tr,v){return tr.kind==='revise'?(PHASE[v&&v.stage]||'照你的意見修改'):tr.kind==='approve'?'排程上架':tr.kind==='items'?'開工：出片':
@@ -1217,7 +1219,7 @@ body.focus .tabs{display:none}
         if(!open)return on&&sel[tp.id]===j?'<div class="hk static" aria-pressed="true">'+esc(s)+'</div>':'';
         return '<button type="button" class="hk" data-t="'+esc(tp.id)+'" data-h="'+j+'" aria-pressed="'+(sel[tp.id]===j)+'">「'+esc(s)+'」</button>';}).join('')+'</div>';}
       return '<div class="topic'+(on?' on':'')+(!open&&!on?' dim':'')+'"><button type="button" class="hd" data-t="'+esc(tp.id)+'" '+(open?'':'disabled')+' aria-pressed="'+on+'"><span class="tick">'+(on?'✓':'')+'</span>'+
-        '<div class="rank">'+(i+1)+'</div><div class="tt">'+esc(tp.plain||tp.title)+'</div>'+
+        '<div class="rank">'+(i+1)+'</div><div class="tt">'+esc(topicHead(tp))+'</div>'+
         '</button>'+(tp.why?'<details class="whyd"><summary>看說明</summary><div class="why">'+esc(tp.why)+'</div></details>':'')+hh+'</div>';}).join('');   /* 10-20：說明（大綱）預設折起來 */   /* 10-20 精簡：排名只留數字，動物名、4K 素材數、來源拿掉 */
     /* 10-31 Benson：候選不喜歡可以按重找；勾著的留下、其他換掉，寫意見會照著找 */
     if(open&&w.canRepick){var nk=Object.keys(sel).length;h+='<div class="repick"><textarea id="repickNote" rows="2" placeholder="哪裡不好？（可不填）">'+esc(S.repickNote||'')+'</textarea><button type="button" class="btn" id="repickBtn">'+(nk?'留下勾的 '+nk+' 個，其他重找':'全部重找')+'</button></div>';}
@@ -1237,7 +1239,7 @@ body.focus .tabs{display:none}
       /* 10-14b（Benson：狗被標成 #06、賽鴿 #07，看起來很亂）：只有片子真的寫了 topic 才標集數，不再照順序硬配 */
       var ep=Object.keys(V).filter(function(e){return V[e].topic===tp.id&&V[e].week===w.id;})[0],v=ep&&V[ep];
       var hk=tp.plain?null:(tp.hooks||[])[px.hook];
-      return '<div class="pk"><div class="pt">'+(v?'<span class="no">'+no2(v.no)+'</span>':'')+'<b>'+esc(tp.plain||tp.title)+'</b>'+(v&&v.slot?'<small style="margin-left:auto;color:var(--muted);font-size:12px;white-space:nowrap">'+esc(mdT(T(v.slot)))+'</small>':'')+'</div>'+
+      return '<div class="pk"><div class="pt">'+(v?'<span class="no">'+no2(v.no)+'</span>':'')+'<b>'+esc(topicHead(tp))+'</b>'+(v&&v.slot?'<small style="margin-left:auto;color:var(--muted);font-size:12px;white-space:nowrap">'+esc(mdT(T(v.slot)))+'</small>':'')+'</div>'+
         (hk?'<div class="op">開場：<q>'+esc(hk)+'</q></div>':'')+'</div>';}).join('');   /* 10-20 精簡：企劃說明拿掉，右邊只放發片日 */
     if(rest.length)h+='<details class="fold"><summary>沒選的 '+rest.length+' 個題目</summary>'+rest.map(function(tp){return '<div class="dimrow">'+esc(tp.title)+(tp.animal?'<small>'+esc(tp.animal)+'</small>':'')+'</div>';}).join('')+'</details>';
     return h;}
