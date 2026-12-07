@@ -296,12 +296,21 @@ details.fbret>summary::before{content:"＋ "} details.fbret[open]>summary::befor
 .sticky{flex:none;padding:10px 16px;background:var(--ground);border-top:1px solid var(--line)}
 .sticky .wrap{display:flex;gap:10px;align-items:center}
 .tabs{flex:none;background:var(--surface);border-top:1px solid var(--line);padding:2px 0 max(6px,env(safe-area-inset-bottom,0px))}
-.tabs .wrap{display:grid;grid-template-columns:repeat(3,1fr)}
+.tabs .wrap{display:grid;grid-template-columns:repeat(4,1fr)}
 .tab{background:none;border:0;min-height:58px;padding:6px 0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-size:13px;color:var(--muted);cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation;user-select:none}
 .tab .ic{position:relative;width:60px;height:32px;border-radius:16px;display:grid;place-items:center}
 .tab svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .tab[aria-selected="true"]{color:var(--accent);font-weight:700}
 .tab[aria-selected="true"] .ic{background:rgba(255,210,63,.16)}
+.mch{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;color:var(--muted);white-space:nowrap}.mch i{width:7px;height:7px;border-radius:50%;flex:none}
+.mq{position:relative}.mq .mt{position:absolute;right:14px;top:13px;font-size:12px;color:var(--faint)}.mq .bopts{flex-wrap:wrap}
+.mh{font-size:17px;font-weight:700;line-height:1.45;margin:4px 0 8px;color:var(--text)}
+.mq textarea{width:100%;background:var(--ground);border:1px solid var(--line);border-radius:12px;padding:12px 14px;font-size:16px;line-height:1.5;resize:none;color:var(--text);margin-top:8px}
+.ml{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.mdet>summary,.mdone>summary{color:var(--muted);font-size:13px;cursor:pointer}.mdet p{font-size:14px;color:var(--muted);line-height:1.6;margin:6px 0 4px}
+.mrow{display:flex;align-items:center;gap:10px;width:100%;background:var(--surface);border:0;border-radius:12px;padding:12px 14px;margin-top:8px;text-align:left;color:var(--text);font-size:15px;cursor:pointer;line-height:1.4}
+.mrow .mx{flex:1;min-width:0}.mrow .mx small{display:block;color:var(--muted);font-size:12.5px;margin-top:2px}
+.mrow em{flex:none;font-style:normal;color:var(--faint);font-size:12.5px}.mrow.mn{cursor:default}.mdone{margin-top:22px}
 .tab .badge{position:absolute;top:-4px;right:4px;min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:var(--accent);color:var(--ink);font-size:11px;font-weight:700;line-height:18px;font-family:var(--num)}
 .toast{position:fixed;left:50%;bottom:150px;transform:translateX(-50%);background:var(--text);color:var(--ground);padding:9px 16px;border-radius:999px;font-size:14px;z-index:9;opacity:0;transition:opacity .2s;pointer-events:none;max-width:90vw;text-align:center}
 .toast.on{opacity:1}
@@ -483,7 +492,7 @@ details.fold>summary::after{content:"＋";flex:none} details.fold[open]>summary:
 .busy.live i{background:var(--accent);box-shadow:0 0 0 3px rgba(255,210,63,.18);animation:breathe 1.6s ease-in-out infinite}
 /* 10-24 單獨一頁（S.focus）：底下分頁藏起來、按鈕固定在最下面 */
 .tab[data-v="topics"]{display:none}
-.tabs .wrap{grid-template-columns:repeat(3,1fr)}
+.tabs .wrap{grid-template-columns:repeat(4,1fr)}
 body.focus .tabs{display:none}
 .fback{display:block;background:none;border:0;color:var(--muted);font-size:15px;padding:4px 2px 2px;cursor:pointer}
 .fone>.vc{background:none;padding:0 0 84px;margin-top:6px}
@@ -501,6 +510,7 @@ body.focus .tabs{display:none}
   <button class="tab" role="tab" data-v="data" type="button"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg></span>數據</button>
   <button class="tab" role="tab" data-v="topics" type="button"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></svg><span class="badge" id="bTopics" hidden></span></span><span id="tTopics">選題</span></button>
   <button class="tab" role="tab" data-v="review" type="button"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="14" height="14" rx="2"/><path d="M17 10l4-2.5v9L17 14"/></svg><span class="badge" id="bReview" hidden></span></span>進度</button>
+  <button class="tab" role="tab" data-v="msg" type="button"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9a6 6 0 0 1 12 0c0 5 2 6.5 2 6.5H4S6 14 6 9M10 19.5a2 2 0 0 0 4 0"/></svg><span class="badge" id="bMsg" hidden></span></span>訊息</button>
   <button class="tab" role="tab" data-v="report" type="button"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h3"/></svg></span>週報</button>
 </div></nav>
 <div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="shTitle" hidden>
@@ -812,8 +822,10 @@ body.focus .tabs{display:none}
     var h;
     if(S.focus)h=focusView();
     else if(S.tab==='report')h=reportView();
+    else if(S.tab==='msg')h=msgView();
     else{h=header();if(S.tab==='topics')S.tab='review';if(S.tab==='review')h+=reviewView();else h+=dataView();}
     $('app').innerHTML=h;
+    var mc=msgCount();$('bMsg').hidden=!mc;$('bMsg').textContent=mc||'';
     var bk=$('fBack');if(bk)bk.addEventListener('click',function(){setFocus(null);});
     document.querySelectorAll('.act[data-f]').forEach(function(b){b.addEventListener('click',function(){var x=b.dataset.f.split(':');setFocus({k:x[0],ep:x[1]});});});
     if($('re'))$('re').addEventListener('click',function(){refresh(true);});
@@ -850,9 +862,39 @@ body.focus .tabs{display:none}
     var b=t.closest('[data-qa]');if(b){var qid=b.dataset.qa,ta=document.getElementById('bqn-'+qid);bossSend(qid,b.dataset.qo,ta?ta.value.trim():'');return;}
     if(t.closest('#bSend')){var n=$('bNote');bossSend('','',n?n.value.trim():'');}});
   document.addEventListener('input',function(e){var t=e.target;if(t&&t.id&&(t.id==='bNote'||t.id.indexOf('bqn-')===0)){(S.bd=S.bd||{})[t.id]=t.value;}});
+  /* ── 12-07 Benson：出事的訊息太難看 ⇒ 訊息中心。要你決定（asks，work.py --ch X ask --head --ep）→ 等你處理（各頻道挑題／審稿／審片／規則）
+     → 通知（出事 alerts，work.alert()，留 3 天）→ 處理過（收起來）。一則一行：頻道 #NN＋一句話，細節收在「細節」裡 */
+  var CHC={wildfiles:'#5CC98A',puff:'#FF9F43',scheme:'#FFD23F',joke:'#7FB2FF'};
+  function chTag(cid,no){var c=cid?chan(cid):null;return '<span class="mch"><i style="background:'+(CHC[cid]||'var(--faint)')+'"></i>'+esc(c?c.name:'製作人')+(no?' '+no2(no):'')+'</span>';}
+  function askOpen(){var P=bossPend();return (bossW().asks||[]).filter(function(q){return !q.answer&&!P.some(function(a){return a.q===q.id;});});}
+  function todoAll(){var out=[];S.chans.forEach(function(c){var cid=c.id,V=(((S.all[cid]||{}).work)||{}).videos||{};
+      if(needPick(cid))out.push({cid:cid,t:'題目等你挑',f:'pick'});
+      if(needItems(cid))out.push({cid:cid,t:'商品等你挑',f:'items'});
+      scriptList(cid).forEach(function(e){out.push({cid:cid,no:V[e].no,t:'稿子等你審',f:'script:'+e});});
+      reviewList(cid).forEach(function(e){out.push({cid:cid,no:V[e].no,t:'片子等你審',f:'review:'+e});});
+      var ru=rulesList(cid);if(ru.length)out.push({cid:cid,t:ru.length+' 條新規則等你同意',f:'rules'});});
+    return out;}
+  function alertsAll(){var out=[],lim=Date.now()-3*864e5;S.chans.forEach(function(c){(((S.all[c.id]||{}).work||{}).alerts||[]).forEach(function(a){if(T(a.at)>=lim)out.push({cid:c.id,a:a});});});
+    return out.sort(function(x,y){return T(y.a.at)-T(x.a.at);});}
+  function msgCount(){return S.chans.length?askOpen().length+todoAll().length:0;}
+  function tAt(iso){var t=T(iso);return t?when(t):'';}
+  function msgView(){var A=askOpen(),D=todoAll(),N=alertsAll(),h='<header class="top"><b>訊息</b></header>';
+    if(A.length)h+='<h2>要你決定</h2>'+A.map(function(q){var ok=q.opts&&q.opts.length;
+      return '<div class="dcard mq">'+chTag(q.ch,q.no)+'<span class="mt">'+esc(tAt(q.at))+'</span><div class="mh">'+esc(q.head||q.q)+'</div>'+
+        (q.head&&q.q&&q.q!==q.head?'<details class="mdet"><summary>細節</summary><p>'+esc(q.q)+'</p></details>':'')+
+        (ok?'<div class="acts bopts">'+q.opts.map(function(o,j){return '<button class="btn'+(j===0?' primary':'')+'" type="button" data-qa="'+esc(q.id)+'" data-qo="'+esc(o)+'">'+esc(o)+'</button>';}).join('')+'</div>':'')+
+        '<details class="fold bmore"'+(ok?'':' open')+'><summary>'+(ok?'補充':'回覆')+'</summary><textarea id="bqn-'+esc(q.id)+'" rows="3">'+esc((S.bd||{})['bqn-'+q.id]||'')+'</textarea>'+
+        '<div class="acts"><button class="btn primary wide" type="button" data-qa="'+esc(q.id)+'" data-qo="">送出</button></div></details></div>';}).join('');
+    if(D.length)h+='<h2>等你處理</h2>'+D.map(function(d){return '<button class="mrow" type="button" data-mc="'+esc(d.cid)+'" data-mf="'+esc(d.f)+'">'+chTag(d.cid,d.no)+'<span class="mx">'+esc(d.t)+'</span><em>›</em></button>';}).join('');
+    if(N.length)h+='<h2>通知</h2>'+N.map(function(n){return '<div class="mrow mn">'+chTag(n.cid,n.a.no)+'<span class="mx">'+esc(n.a.head)+(n.a.detail?'<small>'+esc(n.a.detail)+'</small>':'')+'</span><em>'+esc(tAt(n.a.at))+'</em></div>';}).join('');
+    if(!A.length&&!D.length&&!N.length)h+='<div class="empty">沒有新訊息</div>';
+    var done=(bossW().asks||[]).filter(function(q){return q.answer;}).slice(-10).reverse();
+    if(done.length)h+='<details class="fold mdone"><summary>處理過</summary>'+done.map(function(q){return '<div class="mrow mn">'+chTag(q.ch,q.no)+'<span class="mx"><span class="ml">'+esc(q.head||q.q)+'</span><small>你選：'+esc(q.answer)+'</small></span></div>';}).join('')+'</details>';
+    return h;}
+  document.addEventListener('click',function(e){var r=e.target.closest&&e.target.closest('[data-mf]');if(!r)return;var cid=r.dataset.mc,x=r.dataset.mf.split(':');
+    if(cid!==S.ch&&S.all[cid]){S.ch=cid;lsSet(LS_CH,cid);useCh();}setFocus({k:x[0],ep:x[1]});});
   function reportView(){
     var R=S.report,h='<header class="top"><b>週報'+(R&&R.channels?'<small style="color:var(--muted)">'+esc(R.channels.join('＋'))+'</small>':'')+'</b></header>';
-    h+=asksView();
     if(!R)return h+'<div class="empty">第一份週報 11/8（日）晚上出來。<br>每週日晚上更新，出來會推手機通知。</div>'+bossBox();
     var ok=R.goals.filter(function(g){return g.ok;}).length;
     h+='<div class="rhead"><b class="n">'+esc(R.label)+'</b><span>'+ok+'／'+R.goals.length+' 項照進度・第一期已過 '+Math.round(R.period.pct)+'%（到 '+esc(md(R.period.end))+'）</span></div>';
@@ -1590,7 +1632,7 @@ body.focus .tabs{display:none}
   var timer=null;
   function boot(){return loadAll().then(function(){
     $('tabs').hidden=false;var hs=(location.hash||'').slice(1).split(':'),t=hs[0]||lsGet(LS_TAB,'data');
-    if(hs[1]&&S.all[hs[1]]&&hs[1]!==S.ch){S.ch=hs[1];lsSet(LS_CH,S.ch);useCh();}if(location.hash)history.replaceState(null,'',location.pathname);setTab(['data','topics','review'].indexOf(t)>=0?t:'data');loadToken();
+    if(hs[1]&&S.all[hs[1]]&&hs[1]!==S.ch){S.ch=hs[1];lsSet(LS_CH,S.ch);useCh();}if(location.hash)history.replaceState(null,'',location.pathname);setTab(['data','topics','review','msg','report'].indexOf(t)>=0?t:'data');loadToken();
     clearInterval(timer);timer=setInterval(function(){if(!document.hidden)refresh();},90000);});}
   document.addEventListener('visibilitychange',function(){if(document.hidden){document.querySelectorAll('video').forEach(function(v){try{v.pause();}catch(x){}});return;}if(S.keys&&S.stats)refresh();});
 
