@@ -128,23 +128,42 @@ a{color:inherit}
 .mile span.doing::after{content:"";position:absolute;top:0;left:0;width:var(--p,0%);height:4px;border-radius:2px;background:var(--acc)}
 
 /* 影片列（12-07 Benson：名稱＋數字不可拆成兩行） */
-.vrow{display:flex;gap:12px;width:100%;padding:12px 16px;align-items:flex-start;min-height:72px}
+.vrow{display:flex;gap:10px;width:100%;padding:12px 16px;align-items:flex-start;min-height:72px}
 .vrow:active,.lrow:active{background:var(--s2)}
 .thumb{flex:none;width:44px;height:60px;border-radius:6px;position:relative;overflow:hidden;display:block;background:#202020}
 .thumb img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform:scale(1.36)}
 .thumb::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 45%,rgba(0,0,0,.6))}
 .thumb span{position:absolute;left:5px;bottom:3px;z-index:1;font-size:12px;font-weight:700;color:rgba(255,255,255,.95);font-variant-numeric:tabular-nums}
 .vrow .main{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
-.vrow .t{font-size:15px;font-weight:500;line-height:1.4;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;margin-bottom:1px}
+.vrow .t{font-size:15px;font-weight:500;line-height:1.4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-bottom:1px}
 .vrow .dt{font-size:13px;color:var(--t2);line-height:1.4;white-space:nowrap}
-.vrow .m,.vrow .pf{display:flex;flex-wrap:wrap;column-gap:12px;row-gap:2px;line-height:1.4}
+/* 12-09 Benson：每張卡同結構——看完／前3秒、四平台都是固定欄位，不換行 */
+.vrow .m,.vrow .pf{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));column-gap:4px;line-height:1.4}
 .vrow .m{font-size:13px;color:var(--t2)}
-.vrow .pf{font-size:12px;color:var(--t3)}
+.vrow .m .u{grid-column:span 2}
+.vrow .pf{font-size:12px;color:var(--t3);height:17px;line-height:17px}
+.vrow .pf.sm{font-size:11px}
+.vrow .pf.sm .u{gap:2px}
+.vrow .pf.xs{font-size:10px;column-gap:2px;letter-spacing:-.02em}
+.vrow .pf.xs .u{gap:2px}
+.vrow .pf.xs i{width:4px;height:4px}
+.vrow .pf .un{font-size:.85em}
 .u{white-space:nowrap;display:inline-flex;align-items:center;gap:4px;font-variant-numeric:tabular-nums}
-.vrow .pf i{width:6px;height:6px;border-radius:50%;flex:none}
+.vrow .pf .u{min-width:0;overflow:hidden;gap:3px}
+.vrow .pf i{width:5px;height:5px;border-radius:50%;flex:none}
 .vrow .pf b{font-weight:500;color:var(--t2)}
-.vrow .end{flex:none;text-align:right;font-variant-numeric:tabular-nums}
-.vrow .end b{display:block;font-size:17px;font-weight:700;line-height:21px}
+/* 影片區標頭（點了收合）＋時間範圍 */
+.shb{width:100%;min-height:44px;margin:14px 0 2px}
+.shb .c{display:inline-flex;align-items:center;gap:4px}
+.shb .chv{width:18px;height:18px;color:var(--t3)}
+.shb[aria-expanded="true"] .chv{transform:rotate(180deg)}
+.chips.rng{gap:6px;padding:0 0 10px}
+.chips.rng .chip{height:30px;padding:0 12px;border-radius:15px;font-size:13px;color:var(--t2)}
+.chips.rng .chip[aria-pressed="true"]{background:var(--acc);color:var(--on-acc)}
+.drng{display:flex;align-items:center;gap:8px;padding:0 0 10px;color:var(--t3)}
+.drng input{flex:1;min-width:0;height:36px;padding:0 10px;border:1px solid var(--line2);border-radius:10px;background:var(--s2);color:var(--t1);font-size:16px;color-scheme:dark;-webkit-appearance:none;appearance:none}
+.vrow .end{flex:none;width:68px;text-align:right;font-variant-numeric:tabular-nums}   /* 固定寬，四平台欄位才會每張卡對齊 */
+.vrow .end b{display:block;font-size:17px;font-weight:700;line-height:21px;white-space:nowrap}
 .vrow .end small{display:block;font-size:12px;margin-top:2px;white-space:nowrap}
 .new{display:inline-block;font-size:11px;font-weight:700;height:18px;line-height:18px;padding:0 6px;border-radius:4px;background:var(--acc);color:var(--on-acc);vertical-align:1px;margin-right:6px}
 
@@ -773,7 +792,7 @@ body.focus .toast{bottom:calc(88px + var(--sab))}
     var h=S.chans.map(function(c){var n=todosOf(c.id).length,hold=(((S.all[c.id]||{}).work||{}).week||{}).hold;
       return '<button class="lrow" type="button" data-ch="'+esc(c.id)+'">'+avHTML(c)+'<div class="main"><div class="t">'+esc(c.name)+'</div><div class="m">'+esc([c.owner,hold?'暫停中':'',c.active===false?'籌備中':''].filter(Boolean).join('・'))+'</div></div>'+
         (n?'<span class="pill acc">'+n+' 件</span>':'')+(c.id===S.ch?'<svg class="sel" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>':'<span style="width:22px;flex:none"></span>')+'</button>';}).join('');
-    h+='<div class="sep"></div>'+pushRow()+'<div class="ver">版本 12-08</div>';
+    h+='<div class="sep"></div>'+pushRow()+'<div class="ver">版本 12-09</div>';
     bsheet(h,function(ev,close){var b=ev.target.closest('[data-ch]');if(b){close();if(S.all[b.dataset.ch])setCh(b.dataset.ch);}});}
 
   /* ── 手機提醒（10-05）：題目出來了、有片可以審時，電腦的 work.py 推 Web Push 過來 ──
@@ -818,8 +837,14 @@ body.focus .toast{bottom:calc(88px + var(--sab))}
     $('actIn').innerHTML=act;$('actbar').hidden=!act;$('tabs').hidden=!!S.focus;
     var mc=msgCount();$('bMsg').hidden=!mc;$('bMsg').textContent=mc||'';
     if(S.focus&&S.focus.k==='pick')bindTopics();if(S.focus&&S.focus.k==='items')bindItems();
-    bindReview();
+    bindReview();fitPf();
   }
+  /* 12-09：影片卡四平台數字放不下（會被切）就整個列表一起縮一級字（12→11→10px），永遠不換行、每張卡字級一樣 */
+  function fitPf(){var L=document.querySelectorAll('#app .vrow .pf');if(!L.length)return;
+    var set=function(c){L.forEach(function(pf){pf.classList.remove('sm','xs');if(c)pf.classList.add(c);});};
+    var over=function(){return [].some.call(L,function(pf){return [].some.call(pf.children,function(u){var c=u.querySelector('b,s');return u.scrollWidth>u.clientWidth||(c&&c.getBoundingClientRect().right>u.getBoundingClientRect().right-1);});   /* 留 1px，scrollWidth 是整數量不到小數點的超出 */});};
+    set('');if(over()){set('sm');if(over())set('xs');}}
+  window.addEventListener('resize',function(){if(S.tab==='data'&&!S.focus)fitPf();});
   $('app').addEventListener('click',function(ev){var t=ev.target,b;if(!t.closest)return;
     if(t.closest('#re')){refresh(true);return;}
     if(t.closest('#chBtn')){chSheet();return;}
@@ -972,10 +997,35 @@ body.focus .toast{bottom:calc(88px + var(--sab))}
   function dataView(){
     if(!S.stats)return '<div class="empty">'+IC.inbox+esc(chan().name)+' 還沒有數據</div>';
     var d=S.stats,eps=epList(d),h=alerts()+overview(d,eps);
-    var lost=0;PF.forEach(function(p){var x=d.platforms[p.k];if(x&&x.ok)(x.videos||[]).forEach(function(v){if(!v.ep)lost++;});});
-    if(eps.length)h+=sh('影片',(lost?lost+' 支沒對上集數・':'')+eps.length+' 支')+'<div class="list">'+eps.map(vrow).join('')+'</div>';
+    if(eps.length)h+=vidSec(eps);
     h+=sh('各平台')+'<div class="list">'+platRows(d)+'</div>';
     return h;}
+  /* 12-09 影片區：點標頭收合（各頻道分開記）；時間範圍 chip 依發片時間（台灣時間）篩 */
+  var VR=[['7d','近 7 天'],['lw','上週'],['mo','本月'],['all','全部'],['cus','選日期']];
+  function vFold(){return !!lsGet(ck('wfl.vfold.'),false);}
+  function vRange(){var r=lsGet(ck('wfl.vrange.'),null);return r&&r.k?r:{k:'7d'};}
+  function ymd(n){var d=new Date(n*DAY);return d.getUTCFullYear()+'-'+p2(d.getUTCMonth()+1)+'-'+p2(d.getUTCDate());}
+  function dnOf(s){var t=s?Date.parse(s):NaN;return isNaN(t)?null:Math.floor(t/DAY);}
+  function inRange(r,t){if(r.k==='all')return true;var n=dayNo(t),td=dayNo(Date.now());
+    if(r.k==='7d')return n>=td-6&&n<=td;
+    if(r.k==='lw'){var mon=td-(tw(Date.now()).getUTCDay()+6)%7;return n>=mon-7&&n<=mon-1;}
+    if(r.k==='mo'){var a=tw(t),b=tw(Date.now());return a.getUTCFullYear()===b.getUTCFullYear()&&a.getUTCMonth()===b.getUTCMonth();}
+    var x=dnOf(r.a),y=dnOf(r.b);if(x!=null&&y!=null&&x>y){var z=x;x=y;y=z;}
+    return (x==null||n>=x)&&(y==null||n<=y);}
+  function vidSec(eps){var fold=vFold(),r=vRange(),ls=eps.filter(function(e){return inRange(r,T(e.slot));});
+    var h='<button class="sh shb" type="button" id="vTog" aria-expanded="'+(!fold)+'"><h2>影片</h2><span class="c">'+ls.length+' 支'+IC.down+'</span></button>';
+    if(fold)return h;
+    h+='<div class="chips rng">'+VR.map(function(v){return '<button class="chip" type="button" data-vr="'+v[0]+'" aria-pressed="'+(r.k===v[0])+'">'+v[1]+'</button>';}).join('')+'</div>';
+    if(r.k==='cus')h+='<div class="drng"><input type="date" id="vrA" value="'+esc(r.a||'')+'"><span>–</span><input type="date" id="vrB" value="'+esc(r.b||'')+'"></div>';
+    if(ls.length)h+='<div class="list">'+ls.map(vrow).join('')+'</div>';
+    return h;}
+  document.addEventListener('click',function(e){var t=e.target,b;if(!t.closest||!t.closest('#app'))return;
+    if(t.closest('#vTog')){lsSet(ck('wfl.vfold.'),!vFold());render();return;}
+    if((b=t.closest('[data-vr]'))){var r=vRange(),k=b.dataset.vr;if(k===r.k)return;r.k=k;
+      if(k==='cus'&&!r.a&&!r.b){var td=dayNo(Date.now());r.a=ymd(td-6);r.b=ymd(td);}
+      lsSet(ck('wfl.vrange.'),r);render();}});
+  document.addEventListener('change',function(e){var t=e.target;if(!t||(t.id!=='vrA'&&t.id!=='vrB'))return;
+    var r=vRange();r[t.id==='vrA'?'a':'b']=t.value||'';lsSet(ck('wfl.vrange.'),r);render();});
   /* 概覽卡：總觀看＋24 小時｜YouTube 訂閱＋到 1,000｜已發；每小時新增觀看；有效觀看（近 90 天）＋里程碑；實驗檢查點 */
   function overview(d,eps){
     var X=d.experiment||{},y=d.platforms.yt||{},subs=y.subscribers!=null?y.subscribers:y.followers,h24=past(d.hist||[],24),tv=0,any=false;
@@ -995,16 +1045,19 @@ body.focus .toast{bottom:calc(88px + var(--sab))}
       h+='<div class="orow"><div class="x"><div class="l">實驗檢查點</div><b class="num">第 '+(X.n!=null?X.n:eps.length)+' ／ '+X.total+' 支</b>'+(tg?'<span class="mute" style="font-size:13px">・目標單支 '+bigN(tg)+'</span>':'')+'</div>'+(hit?'<span class="pill ok">達標'+(bv&&bv.no?' '+no2(bv.no):'')+'</span>':'')+'</div>';}
     return h+'</section>';}
   /* 影片列（12-07 Benson：名稱＋數字是一個單位、不可拆開；日期自己一行；右邊合計＋近 3 小時跟片名頂端對齊） */
+  /* 12-09 影片卡平台欄專用（bigN 別處照舊）：≥1 萬「1.2萬」、≥100 萬「123萬」不帶逗號、≥1 億「1.2億」 */
+  function pfN(n){if(n==null)return '—';if(n<1e4)return fmt(n);if(Math.round(n/1e4)<1e4){var v=n/1e4;return (v>=100?String(Math.round(v)):String(Math.round(v*10)/10))+'<span class="un">萬</span>';}var y=n/1e8;return (y>=100?String(Math.round(y)):String(Math.round(y*10)/10))+'<span class="un">億</span>';}
   function vrow(e){
     var E=e.E,w=E.watch,ps=E.push||{},h3=hook3(e),isNew=(Date.now()-new Date(e.slot).getTime())/3600e3<24;
     var m='<span class="u">看完 '+(w&&w.v!=null?Math.round(w.v)+'%':'—')+'</span><span class="u">前3秒 '+(h3!=null?(h3.approx?'約':'')+Math.round(h3.v)+'%':'—')+'</span>';
-    var pf=plats().filter(function(k){return k!=='th'||(e.v.th&&e.v.th.views!=null);}).map(function(k){var x=k==='yt'?e.views:(e.v[k]?e.v[k].views:null),P=PFN[k];
-      if(x!=null&&e.bad[k])return '<span class="u" title="'+P.n+' 流程出錯，不算"><i style="background:var(--t3)"></i><s>'+fmt(x)+'</s></span>';
-      return '<span class="u" title="'+P.n+'"><i style="background:'+(x==null?'var(--t3)':P.c)+'"></i>'+(x==null?'—':'<b>'+fmt(x)+'</b>')+'</span>';}).join('');
+    /* 12-09：固定 YT／TT／IG／FB 四欄（沒有的平台寫「—」、位置不變）；≥1 萬寫「1.2萬」，放不下由 fitPf() 整排縮字級 */
+    var pf=PF.map(function(p){var k=p.k,x=k==='yt'?e.views:(e.v[k]?e.v[k].views:null),P=PFN[k],s=pfN(x);
+      if(x!=null&&e.bad[k])return '<span class="u" title="'+P.n+' 流程出錯，不算"><i style="background:var(--t3)"></i><s>'+s+'</s></span>';
+      return '<span class="u" title="'+P.n+'"><i style="background:'+(x==null?'var(--t3)':P.c)+'"></i>'+(x==null?'—':'<b>'+s+'</b>')+'</span>';}).join('');
     return '<button class="vrow" type="button" data-ep="'+esc(e.id)+'">'+thumb(S.ch,e.no,(e.v.yt||{}).id)+
       '<span class="main"><span class="t">'+esc(cleanTitle(e.title))+'</span>'+
       (e.slot||isNew?'<span class="dt">'+(isNew?'<span class="new">新</span>':'')+(e.slot?mdw(T(e.slot)):'')+'</span>':'')+'<span class="m">'+m+'</span><span class="pf">'+pf+'</span></span>'+
-      '<span class="end"><b>'+fmt(e.total)+'</b>'+(ps.d3!=null?'<small class="'+(ps.d3>0?'up':'mute')+'">+'+fmt(ps.d3)+' 3h</small>':'')+'</span></button>';}
+      '<span class="end"><b>'+(e.total>=1e6?pfN(e.total):fmt(e.total))+'</b>'+(ps.d3!=null?'<small class="'+(ps.d3>0?'up':'mute')+'">+'+(ps.d3>=1e5?pfN(ps.d3):fmt(ps.d3))+' 3h</small>':'')+'</span></button>';}
   /* 各平台：觀看、粉絲（＋24 小時）；沒抓到的平台在名稱下標 */
   function platRows(d){var h24=past(d.hist||[],24);
     var dl=function(n){return n!=null&&n>0?' <span class="up">+'+fmt(n)+'</span>':'';};
@@ -1561,7 +1614,7 @@ body.focus .toast{bottom:calc(88px + var(--sab))}
   /* ── 開機 ── */
   /* 自動更新會整頁重畫，正在看的預覽片會被換掉而停掉（10-04 Benson：全螢幕播到一半突然停）
      ⇒ 有載入的影片、正在打字（輸入頁）、底部選單開著時，自動更新只抓資料不重畫；按「重新整理」或送出決定才重畫 */
-  function busyUI(){var a=document.activeElement;if(a&&a.tagName==='TEXTAREA')return true;   /* 12-08：訊息、週報、重找的輸入框有焦點或有沒送出的字就不重畫 */
+  function busyUI(){var a=document.activeElement;if(a&&(a.tagName==='TEXTAREA'||a.tagName==='INPUT'))return true;   /* 12-08：訊息、週報、重找的輸入框有焦點或有沒送出的字就不重畫；12-09 影片區選日期（input date）選到一半也不重畫 */
     if([].some.call(document.querySelectorAll('#app textarea'),function(t){return t.value.trim();}))return true;
     return !$('sheet').hidden||!!document.querySelector('.player video')||!!document.querySelector('.bsheet');}
   function refresh(manual){var b=$('re');if(b){b.classList.add('ing');b.innerHTML='<i></i>更新中';}
