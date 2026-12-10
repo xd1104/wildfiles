@@ -1062,7 +1062,7 @@ body.focus .toast{bottom:calc(88px + var(--sab))}
   function platRows(d){var h24=past(d.hist||[],24);
     var dl=function(n){return n!=null&&n>0?' <span class="up">+'+fmt(n)+'</span>':'';};
     return PF.map(function(p){var x=d.platforms[p.k]||{},b=h24&&h24.v?h24.v[p.k]:null,bf=h24&&h24.f?h24.f[p.k]:null;
-      var m=x.ok?(x.note?'<div class="m warn">'+esc(x.note)+'</div>':''):x.pending?'<div class="m">還沒接上 API</div>':'<div class="m warn" title="'+esc(x.err||'')+'">這次沒抓到</div>';
+      var m=x.ok&&x.stale?'<div class="m warn" title="'+esc(x.err||'')+'">這次沒抓到</div>':x.ok?(x.note?'<div class="m warn">'+esc(x.note)+'</div>':''):x.pending?'<div class="m">還沒接上 API</div>':'<div class="m warn" title="'+esc(x.err||'')+'">這次沒抓到</div>';
       return '<div class="lrow"><span class="dot" style="background:'+p.c+'"></span><div class="main"><div class="t">'+p.n+'</div>'+m+'</div>'+
         (x.ok?'<div class="r"><b class="num">'+fmt(x.totalViews)+'</b>觀看'+dl(b!=null?x.totalViews-b:null)+'</div><div class="r w64"><b class="num">'+fmt(x.followers)+'</b>粉絲'+dl(bf!=null?x.followers-bf:null)+'</div>':'')+'</div>';}).join('');}
 
