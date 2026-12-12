@@ -964,7 +964,7 @@ body.focus .toast{bottom:calc(88px + var(--sab))}
     var X=function(tt){return (tt-t0)/(t1-t0)*W;},Y=function(v){return H-1-v/hi*(H-3);},d='';
     pts.forEach(function(p,i){d+=(i?'L':'M')+X(p.t).toFixed(1)+' '+Y(p.v).toFixed(1);});
     var last=pts[pts.length-1],ref=null;for(var i=pts.length-1;i>=0;i--){if(pts[i].t<=last.t-3*3600e3){ref=pts[i];break;}}
-    return {svg:'<svg class="spk" viewBox="0 0 '+W+' '+H+'" preserveAspectRatio="none"><path d="'+d+'" fill="none" stroke="'+color+'" stroke-width="1.6" vector-effect="non-scaling-stroke"/></svg>',d3:ref?last.v-ref.v:null};
+    return {svg:'<svg class="spk" viewBox="0 0 '+W+' '+H+'" preserveAspectRatio="none"><path d="'+d+'" fill="none" stroke="'+color+'" stroke-width="1.6" vector-effect="non-scaling-stroke"/></svg>',d3:ref?last.v-ref.v:(slotT&&last.t-slotT<3*3600e3?last.v:null)};   /* 12-12 Benson：發片不到 3 小時沒有 3 小時前的點 ⇒ 用發片時 0 當基準 */
   }
   function pname(k){return {ig:'IG',fb:'FB'}[k]||(PF.filter(function(p){return p.k===k;})[0]||{}).n||k;}
   function hmTxt(iso){var d=new Date(iso);return (d.getMonth()+1)+'/'+d.getDate()+' '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');}
@@ -1185,10 +1185,10 @@ body.focus .toast{bottom:calc(88px + var(--sab))}
     CMR[c.id]={c:c,ep:e.id};
     return (r&&r.s==='failed'?'<div class="mine bad"><b>↳ 沒回成功</b>'+esc(r.text)+'<small>'+esc(r.why||'')+'</small></div>':'')+'<div class="act"><button class="btn sm ghost" type="button" data-cr="'+esc(c.id)+'">'+(r&&r.s==='failed'?'再回一次':'回覆')+'</button></div>';}
   function detailBody(e){
-    var E=e.E,y=e.v.yt||{},h3=hook3(e),slotT=T(e.slot),d3=(E.push||{}).d3,w=E.watch,hb=E.hookYt&&E.hookYt.base!=null?E.hookYt.base:E.hook&&E.hook.base,bn=badNote(e);
+    var E=e.E,y=e.v.yt||{},h3=hook3(e),slotT=T(e.slot),d3=(E.push||{}).d3,young=slotT&&(Date.now()-slotT)<3*3600e3,w=E.watch,hb=E.hookYt&&E.hookYt.base!=null?E.hookYt.base:E.hook&&E.hook.base,bn=badNote(e);
     var avg=w&&w.v!=null?w.v:(y.avgPct!=null&&!e.bad.yt?y.avgPct:null),subs=y.subsGained!=null?y.subsGained:y.ytaSubs;
     var h='<div class="dhero"><h2>'+esc(cleanTitle(e.title))+'</h2><div class="m">'+(slotT?mdw(slotT)+hhmm(slotT)+' 發':'')+(E.dur?'・'+Math.round(E.dur)+' 秒':'')+'</div></div>';
-    h+='<div class="tiles"><div class="tile"><div class="l">合計觀看</div><div class="v">'+fmt(e.total)+'</div><div class="d">'+(d3!=null?'<span class="'+(d3>0?'up':'mute')+'">+'+fmt(d3)+'</span> 3 小時':'')+(bn?(d3!=null?'・':'')+esc(bn):'')+'</div></div>'+
+    h+='<div class="tiles"><div class="tile"><div class="l">合計觀看</div><div class="v">'+fmt(e.total)+'</div><div class="d">'+(d3!=null?'<span class="'+(d3>0?'up':'mute')+'">+'+fmt(d3)+'</span> 3 小時':(young&&e.total?'<span class="up">+'+fmt(e.total)+'</span> 發片後':''))+(bn?(d3!=null||(young&&e.total)?'・':'')+esc(bn):'')+'</div></div>'+
       '<div class="tile"><div class="l">平均看完</div><div class="v">'+(avg!=null?Math.round(avg)+'%':'—')+'</div><div class="d">YouTube</div></div>'+
       '<div class="tile"><div class="l">前 3 秒留下</div><div class="v">'+(h3!=null?(h3.approx?'約':'')+Math.round(h3.v)+'%':'—')+'</div><div class="d">'+(hb!=null?'平常 '+Math.round(hb)+'%':'&nbsp;')+'</div></div>'+
       '<div class="tile"><div class="l">新訂閱</div><div class="v">'+(subs!=null?(subs>0?'+':'')+fmt(subs):'—')+'</div><div class="d">YouTube</div></div></div>';
