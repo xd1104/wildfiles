@@ -984,7 +984,7 @@ body.focus .toast{bottom:calc(88px + var(--sab))}
       .sort(function(a,b){return new Date(b.slot)-new Date(a.slot);});}
   function cmHide(){var RR=(S.work&&S.work.replies)||{},mine={},par={};for(var k in RR){if(RR[k].rid)mine[RR[k].rid]=1;if(RR[k].s==='sent')par[k]=RR[k].text;}
     return function(c){return c.own&&c.reply&&(mine[c.id]||(par[c.parent]&&par[c.parent]===c.text));};}
-  function cmCount(e){var n=0,h=cmHide();for(var k in e.cm)(e.cm[k]||[]).forEach(function(c){if(!h(c))n++;});return n;}
+  function cmCount(e){var n=0;for(var k in e.cm)(e.cm[k]||[]).forEach(function(c){if(!c.own)n++;});return n;}   /* 12-12 Benson：留言數只算觀眾的，頻道自己回的不算 */
   /* 跟「平常」（其他片中位數）比：差 5 點以上才標 ▲▼ */
   function arrow(o){if(!o||o.v==null||o.base==null)return '';var d=o.v-o.base;return d>=5?' <span class="up">▲</span>':d<=-5?' <span class="dn">▼</span>':'';}
   /* 有事才出現的警示條：電腦斷線（紅）、平台沒抓到、Meta 授權快到期、YouTube 分析讀不到（橘） */
@@ -1165,9 +1165,9 @@ body.focus .toast{bottom:calc(88px + var(--sab))}
     var all=[];['yt','ig','fb'].forEach(function(k){(e.cm[k]||[]).forEach(function(c){all.push(c);});});
     /* 10-25：從後台回的留言，重抓時會變成一則「頻道」留言 ⇒ 已經顯示在原留言下面的就不再列一次 */
     var hid=cmHide(),cnt={};all=all.filter(function(c){return !hid(c);});
-    cnt.all=all.length;['yt','ig','fb'].forEach(function(k){cnt[k]=all.filter(function(c){return c.p===k;}).length;});
+    cnt.all=all.filter(function(c){return !c.own;}).length;['yt','ig','fb'].forEach(function(k){cnt[k]=all.filter(function(c){return c.p===k&&!c.own;}).length;});
     var f='<div class="chips" role="group" aria-label="篩選平台"><button class="chip" type="button" data-cf="all" aria-pressed="'+(DT.cf==='all')+'">全部 '+cnt.all+'</button>'+
-      ['yt','ig','fb'].filter(function(k){return cnt[k];}).map(function(k){return '<button class="chip" type="button" data-cf="'+k+'" aria-pressed="'+(DT.cf===k)+'"><i style="background:'+PFN[k].c+'"></i>'+(k==='yt'?'YouTube':PFN[k].s)+' '+cnt[k]+'</button>';}).join('')+'</div>';
+      ['yt','ig','fb'].filter(function(k){return all.some(function(c){return c.p===k;});}).map(function(k){return '<button class="chip" type="button" data-cf="'+k+'" aria-pressed="'+(DT.cf===k)+'"><i style="background:'+PFN[k].c+'"></i>'+(k==='yt'?'YouTube':PFN[k].s)+' '+cnt[k]+'</button>';}).join('')+'</div>';
     var list=all.filter(function(c){return DT.cf==='all'||c.p===DT.cf;}).sort(function(a,b){return new Date(b.at)-new Date(a.at);});
     /* 10-29：回覆緊跟在原留言下面 */
     var ids={},kids={};list.forEach(function(c){ids[c.id]=1;});
