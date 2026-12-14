@@ -1029,8 +1029,11 @@ body.focus .toast{bottom:calc(88px + var(--sab))}
   /* 概覽卡：總觀看＋24 小時｜YouTube 訂閱＋到 1,000｜已發；每小時新增觀看；有效觀看（近 90 天）＋里程碑；實驗檢查點 */
   function overview(d,eps){
     var X=d.experiment||{},y=d.platforms.yt||{},subs=y.subscribers!=null?y.subscribers:y.followers,h24=past(d.hist||[],24),tv=0,any=false;
-    PF.forEach(function(p){var x=d.platforms[p.k];if(x&&x.ok&&x.totalViews!=null){tv+=x.totalViews;any=true;}});
-    var dv=h24&&any?tv-(sumAt(h24,'v')||0):null;
+    /* 12-14：某平台這次沒抓到 ⇒ 總數用它最後一次抓到的值；24 小時只比兩邊都有的平台（之前少一個平台就變負的） */
+    var hl=(d.hist||[]).length?d.hist[d.hist.length-1]:null,dv=null;
+    PF.forEach(function(p){var x=d.platforms[p.k],cur=(x&&x.ok&&x.totalViews!=null)?x.totalViews:(hl&&hl.v&&hl.v[p.k]!=null?hl.v[p.k]:(x&&x.totalViews!=null?x.totalViews:null));
+      if(cur==null)return;tv+=cur;any=true;
+      if(h24&&h24.v&&h24.v[p.k]!=null&&x&&x.ok)dv=(dv||0)+cur-h24.v[p.k];});
     var h='<section class="card mt8"><div class="kpis">'+
       '<div class="kpi"><div class="l">總觀看</div><div class="v num">'+(any?bigN(tv):'—')+'</div>'+(dv!=null?'<div class="d"><span class="'+(dv>0?'up':'mute')+'">'+(dv>0?'+':'')+fmt(dv)+'</span> 24 小時</div>':'')+'</div>'+
       '<div class="kpi"><div class="l">YouTube 訂閱</div><div class="v num">'+(y.ok?fmt(subs):'—')+'</div>'+(y.ok?'<div class="track"><i style="width:'+Math.min(100,(subs||0)/10).toFixed(1)+'%"></i></div><div class="d">目標 1,000</div>':'')+'</div>'+
