@@ -1066,7 +1066,7 @@ body.focus .toast{bottom:calc(88px + var(--sab))}
     var h='<div class="mt8"></div>'+
       card('YouTube 粉絲贊助',null,[['訂閱',ys,500],['90 天影片',n90,3],['90 天有效 Shorts 觀看',ev,3e6]])+
       card('YouTube 廣告分潤',null,[['訂閱',ys,1000],['90 天有效 Shorts 觀看',ev,1e7,'2/1 起 2,000 萬']])+
-      card('Facebook 內容營利',['邀請制',''],[])+
+      card('Facebook 內容營利',['邀請制',''],[['追蹤（等候名單）',folOf(d,'fb'),10000]])+
       card('Facebook 星星',null,[['粉絲（連續 30 天）',folOf(d,'fb'),500]])+
       card('Instagram 禮物',null,[['追蹤',folOf(d,'ig'),500]])+
       card('TikTok 創作者獎勵',['台灣未開放',''],folOf(d,'tt')!=null?[['粉絲',folOf(d,'tt'),null]]:[]);
