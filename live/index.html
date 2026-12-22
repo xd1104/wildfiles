@@ -417,14 +417,18 @@ textarea.in:focus{outline:none;border-color:var(--acc)}
 .ul li+li{margin-top:4px}
 .txt{font-size:14px;line-height:1.6;color:var(--t2);white-space:pre-line}
 /* 盈利 */
-.mon .gl{display:flex;justify-content:space-between;align-items:center;gap:8px}
-.mon .gl b{font-size:16px;font-weight:700}
-.mon .rq{margin-top:12px}
+.mon .pt{display:flex;align-items:center;gap:8px;font-size:17px;font-weight:700}
+.mon .pt i{width:10px;height:10px;border-radius:50%;flex:none}
+.mon .plan{margin-top:14px}
+.mon .plan+.plan{border-top:1px solid var(--s3);padding-top:14px}
+.mon .ph{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.mon .ph b{font-size:15px;font-weight:600}
+.mon .rq{margin-top:10px}
 .mon .rl{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:13px;color:var(--t2)}
 .mon .rl .num{white-space:nowrap}
 .mon .rl .num b{font-size:15px;font-weight:600;color:var(--t1)}
 .mon .rl em{font-style:normal;font-size:11px;color:var(--warn);margin-left:6px;white-space:nowrap}
-.mon .track.ok i{background:var(--up)}
+.mon .dn{display:flex;flex-wrap:wrap;gap:4px 12px;margin-top:8px;font-size:12px;color:var(--up)}
 .foot{font-size:11px;color:var(--t3);text-align:center;margin-top:20px}
 
 /* 底部分頁 */
@@ -1057,21 +1061,25 @@ body.focus .toast{bottom:calc(88px + var(--sab))}
     var d=S.stats;if(!d)return '<div class="empty">'+IC.inbox+esc(chan().name)+' 還沒有數據</div>';
     var y=d.platforms.yt||{},ys=folOf(d,'yt'),ev=y.engagedViews90d,t90=Date.now()-90*864e5;
     var n90=epList(d).filter(function(e){return e.v.yt&&new Date(e.slot).getTime()>=t90;}).length;
-    var rq=function(l,now,tg,tag){var ok=now!=null&&now>=tg;
-      return '<div class="rq"><div class="rl"><span>'+l+(tag?'<em>'+esc(tag)+'</em>':'')+'</span><span class="num">'+(now!=null?'<b>'+fmt(now)+'</b>'+(tg?' ／ ':''):'')+(tg?(tg>=1e4?fmt(tg/1e4)+' 萬':fmt(tg)):'')+'</span></div>'+
-        (now!=null&&tg?'<div class="track'+(ok?' ok':'')+'"><i style="width:'+Math.min(100,now/tg*100).toFixed(1)+'%"></i></div>':'')+'</div>';};
-    var card=function(t,pill,rows){var all=rows.length&&rows.every(function(r){return r[2]&&r[1]!=null&&r[1]>=r[2];});
-      if(!pill&&all)pill=['已達標','ok'];
-      return '<section class="card mon"><div class="gl"><b>'+esc(t)+'</b>'+(pill?'<span class="pill '+pill[1]+'">'+esc(pill[0])+'</span>':'')+'</div>'+rows.map(function(r){return rq(r[0],r[1],r[2],r[3]);}).join('')+'</section>';};
+    /* 12-22 Benson「好亂」：一個平台一張卡；方案在卡內分段；已達成的條件收成一行小勾勾，只有沒達成的才畫進度條 */
+    var W=function(n){return n<1e4?fmt(n):fmt(Math.round(n/1e3)/10)+' 萬';};
+    var rq=function(r){var l=r[0],now=r[1],tg=r[2],tag=r[3],ok=now!=null&&now>=tg;
+      return '<div class="rq"><div class="rl"><span>'+esc(l)+(tag?'<em>'+esc(tag)+'</em>':'')+'</span><span class="num">'+(now!=null?'<b>'+W(now)+'</b> ／ ':'')+W(tg)+'</span></div>'+
+        (now!=null?'<div class="track"><i style="width:'+Math.min(100,now/tg*100).toFixed(1)+'%"></i></div>':'')+'</div>';};
+    var plan=function(t,pill,rows){var done=rows.filter(function(r){return r[1]!=null&&r[1]>=r[2];}),todo=rows.filter(function(r){return !(r[1]!=null&&r[1]>=r[2]);});
+      if(!pill)pill=todo.length?null:['可開通','ok'];
+      return '<div class="plan"><div class="ph"><b>'+esc(t)+'</b>'+(pill?'<span class="pill '+pill[1]+'">'+esc(pill[0])+'</span>':'')+'</div>'+
+        todo.map(rq).join('')+(done.length?'<div class="dn">'+done.map(function(r){return '<span>✓ '+esc(r[0])+' '+W(r[1])+'</span>';}).join('')+'</div>':'')+'</div>';};
+    var PN={yt:'YouTube',fb:'Facebook',ig:'Instagram',tt:'TikTok'};
+    var plat=function(k,plans){var P=PFN[k];return '<section class="card mon"><div class="pt"><i style="background:'+P.c+'"></i>'+PN[k]+'</div>'+plans.join('')+'</section>';};
     var h='<div class="mt8"></div>'+
-      card('YouTube 粉絲贊助',null,[['訂閱',ys,500],['90 天影片',n90,3],['90 天有效 Shorts 觀看',ev,3e6]])+
-      card('YouTube 廣告分潤',null,[['訂閱',ys,1000],['90 天有效 Shorts 觀看',ev,1e7,'2/1 起 2,000 萬']])+
-      card('Facebook 內容營利',['邀請制',''],[['追蹤（等候名單）',folOf(d,'fb'),10000]])+
-      card('Facebook 星星',null,[['粉絲（連續 30 天）',folOf(d,'fb'),500]])+
-      card('Instagram 禮物',['帳號資歷未達',''],[['追蹤',folOf(d,'ig'),500]])+
-      card('TikTok 創作者獎勵',['台灣未開放',''],[])+
-      card('TikTok 訂閱',null,[['粉絲',folOf(d,'tt'),10000],['上個月影片觀看',null,1e5]])+
-      card('TikTok 影片禮物',['不符資格',''],[]);
+      plat('yt',[plan('粉絲贊助',null,[['訂閱',ys,500],['90 天有效觀看',ev,3e6],['90 天影片',n90,3]]),
+                 plan('廣告分潤',null,[['訂閱',ys,1000],['90 天有效觀看',ev,1e7,'2/1 起 2,000 萬']])])+
+      plat('fb',[plan('內容營利',['邀請制',''],[['追蹤',folOf(d,'fb'),10000]]),
+                 plan('星星',['未開通',''],[['粉絲（連續 30 天）',folOf(d,'fb'),500]])])+
+      plat('ig',[plan('禮物',['帳號資歷未達','warn'],[['追蹤',folOf(d,'ig'),500]])])+
+      plat('tt',[plan('訂閱',null,[['粉絲',folOf(d,'tt'),10000],['上個月觀看',null,1e5]]),
+                 plan('影片禮物',['不符資格',''],[]),plan('創作者獎勵',['台灣未開放',''],[])]);
     return h;}
   /* 影片列（12-07 Benson：名稱＋數字是一個單位、不可拆開；日期自己一行；右邊合計＋近 3 小時跟片名頂端對齊） */
   /* 12-09 影片卡平台欄專用（bigN 別處照舊）：≥1 萬「1.2萬」、≥100 萬「123萬」不帶逗號、≥1 億「1.2億」 */
