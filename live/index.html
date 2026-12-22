@@ -416,11 +416,20 @@ textarea.in:focus{outline:none;border-color:var(--acc)}
 .ul{margin:0;padding:14px 16px 14px 34px;font-size:15px;line-height:1.65}
 .ul li+li{margin-top:4px}
 .txt{font-size:14px;line-height:1.6;color:var(--t2);white-space:pre-line}
+/* 盈利 */
+.mon .gl{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.mon .gl b{font-size:16px;font-weight:700}
+.mon .rq{margin-top:12px}
+.mon .rl{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:13px;color:var(--t2)}
+.mon .rl .num{white-space:nowrap}
+.mon .rl .num b{font-size:15px;font-weight:600;color:var(--t1)}
+.mon .rl em{font-style:normal;font-size:11px;color:var(--warn);margin-left:6px;white-space:nowrap}
+.mon .track.ok i{background:var(--up)}
 .foot{font-size:11px;color:var(--t3);text-align:center;margin-top:20px}
 
 /* 底部分頁 */
 .nav{flex:none;background:rgba(15,15,15,.94);border-top:1px solid var(--line);padding-bottom:var(--sab)}
-.nav .wrap{display:grid;grid-template-columns:repeat(4,1fr);height:56px}
+.nav .wrap{display:grid;grid-template-columns:repeat(5,1fr);height:56px}
 .tab{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:11px;font-weight:500;color:var(--t2);text-align:center;touch-action:manipulation;user-select:none}
 .tab .ic{position:relative;width:52px;height:28px;border-radius:14px;display:grid;place-items:center}
 .tab svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
@@ -474,6 +483,7 @@ body.focus .toast{bottom:calc(88px + var(--sab))}
 <div class="actionbar" id="actbar" hidden><div class="wrap" id="actIn"></div></div>
 <nav class="nav" id="tabs" role="tablist" hidden><div class="wrap">
   <button class="tab" role="tab" data-v="data" type="button"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg></span>數據</button>
+  <button class="tab" role="tab" data-v="money" type="button"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M15 9.5c-.5-1-1.6-1.5-3-1.5-1.7 0-3 .8-3 2s1.3 1.6 3 2 3 .8 3 2-1.3 2-3 2c-1.4 0-2.5-.5-3-1.5M12 6.5v11"/></svg></span>盈利</button>
   <button class="tab" role="tab" data-v="review" type="button"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="14" height="14" rx="2"/><path d="M17 10l4-2.5v9L17 14"/></svg></span>進度</button>
   <button class="tab" role="tab" data-v="msg" type="button"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9a6 6 0 0 1 12 0c0 5 2 6.5 2 6.5H4S6 14 6 9M10 19.5a2 2 0 0 0 4 0"/></svg><span class="badge" id="bMsg" hidden></span></span>訊息</button>
   <button class="tab" role="tab" data-v="report" type="button"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h3"/></svg></span>週報</button>
@@ -792,7 +802,7 @@ body.focus .toast{bottom:calc(88px + var(--sab))}
     var h=S.chans.map(function(c){var n=todosOf(c.id).length,hold=(((S.all[c.id]||{}).work||{}).week||{}).hold;
       return '<button class="lrow" type="button" data-ch="'+esc(c.id)+'">'+avHTML(c)+'<div class="main"><div class="t">'+esc(c.name)+'</div><div class="m">'+esc([c.owner,hold?'暫停中':'',c.active===false?'籌備中':''].filter(Boolean).join('・'))+'</div></div>'+
         (n?'<span class="pill acc">'+n+' 件</span>':'')+(c.id===S.ch?'<svg class="sel" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>':'<span style="width:22px;flex:none"></span>')+'</button>';}).join('');
-    h+='<div class="sep"></div>'+pushRow()+'<div class="ver">版本 12-09</div>';
+    h+='<div class="sep"></div>'+pushRow()+'<div class="ver">版本 12-22</div>';
     bsheet(h,function(ev,close){var b=ev.target.closest('[data-ch]');if(b){close();if(S.all[b.dataset.ch])setCh(b.dataset.ch);}});}
 
   /* ── 手機提醒（10-05）：題目出來了、有片可以審時，電腦的 work.py 推 Web Push 過來 ──
@@ -832,7 +842,7 @@ body.focus .toast{bottom:calc(88px + var(--sab))}
     if(S.focus){var r=focusView();h=r.h;act=r.act||'';}
     else if(S.tab==='report')h=reportView();
     else if(S.tab==='msg')h=msgView();
-    else{if(S.tab==='topics')S.tab='review';h=chBar()+page(S.tab==='review'?reviewView():dataView());}
+    else{if(S.tab==='topics')S.tab='review';h=chBar()+page(S.tab==='review'?reviewView():S.tab==='money'?moneyView():dataView());}
     $('app').innerHTML=h;
     $('actIn').innerHTML=act;$('actbar').hidden=!act;$('tabs').hidden=!!S.focus;
     var mc=msgCount();$('bMsg').hidden=!mc;$('bMsg').textContent=mc||'';
@@ -1026,9 +1036,9 @@ body.focus .toast{bottom:calc(88px + var(--sab))}
       lsSet(ck('wfl.vrange.'),r);render();}});
   document.addEventListener('change',function(e){var t=e.target;if(!t||(t.id!=='vrA'&&t.id!=='vrB'))return;
     var r=vRange();r[t.id==='vrA'?'a':'b']=t.value||'';lsSet(ck('wfl.vrange.'),r);render();});
-  /* 概覽卡：總觀看＋24 小時｜YouTube 訂閱＋到 1,000｜已發；每小時新增觀看；有效觀看（近 90 天）＋里程碑；實驗檢查點 */
+  /* 概覽卡：總觀看＋24 小時｜YouTube 訂閱＋到 1,000｜已發；每小時新增觀看（12-22：有效觀看移到「盈利」分頁、實驗檢查點拿掉） */
   function overview(d,eps){
-    var X=d.experiment||{},y=d.platforms.yt||{},subs=y.subscribers!=null?y.subscribers:y.followers,h24=past(d.hist||[],24),tv=0,any=false;
+    var y=d.platforms.yt||{},subs=y.subscribers!=null?y.subscribers:y.followers,h24=past(d.hist||[],24),tv=0,any=false;
     /* 12-14：某平台這次沒抓到 ⇒ 總數用它最後一次抓到的值；24 小時只比兩邊都有的平台（之前少一個平台就變負的） */
     var hl=(d.hist||[]).length?d.hist[d.hist.length-1]:null,dv=null;
     PF.forEach(function(p){var x=d.platforms[p.k],cur=(x&&x.ok&&x.totalViews!=null)?x.totalViews:(hl&&hl.v&&hl.v[p.k]!=null?hl.v[p.k]:(x&&x.totalViews!=null?x.totalViews:null));
@@ -1039,14 +1049,28 @@ body.focus .toast{bottom:calc(88px + var(--sab))}
       '<div class="kpi"><div class="l">YouTube 訂閱</div><div class="v num">'+(y.ok?fmt(subs):'—')+'</div>'+(y.ok?'<div class="track"><i style="width:'+Math.min(100,(subs||0)/10).toFixed(1)+'%"></i></div><div class="d">目標 1,000</div>':'')+'</div>'+
       '<div class="kpi"><div class="l">已發</div><div class="v num">'+eps.length+'</div><div class="d">支</div></div></div>';
     h+=chart(d.hist||[]);
-    var e=y.engagedViews90d;
-    if(e!=null){var ms=[[1e4,'1萬'],[1e5,'10萬'],[1e6,'100萬'],[1e7,'1000萬'],[2e7,'2000萬']],prev=0,dn=false;
-      var mile='<div class="mile" aria-hidden="true">'+ms.map(function(m){var cls='',st='';if(e>=m[0])cls='done';else if(!dn){dn=true;cls='doing';st=' style="--p:'+Math.max(2,(e-prev)/(m[0]-prev)*100).toFixed(1)+'%"';}
-        prev=m[0];return '<span class="'+cls+'"'+st+'>'+m[1]+'</span>';}).join('')+'</div>';
-      h+='<div class="orow"><div class="x"><div class="l">有效觀看・近 90 天'+(y.ytaThrough?'・到 '+esc(md(y.ytaThrough)):'')+'</div><b class="num">'+fmt(e)+'</b><span class="mute" style="font-size:13px"> ／ 2,000 萬</span>'+mile+'</div></div>';}
-    if(X.total){var tg=X.target,hit=tg&&X.bestViews!=null&&X.bestViews>=tg,bv=hit&&X.best&&(d.episodes||{})[X.best];
-      h+='<div class="orow"><div class="x"><div class="l">實驗檢查點</div><b class="num">第 '+(X.n!=null?X.n:eps.length)+' ／ '+X.total+' 支</b>'+(tg?'<span class="mute" style="font-size:13px">・目標單支 '+bigN(tg)+'</span>':'')+'</div>'+(hit?'<span class="pill ok">達標'+(bv&&bv.no?' '+no2(bv.no):'')+'</span>':'')+'</div>';}
     return h+'</section>';}
+  /* ── 盈利（12-22）：各平台營利門檻；門檻 2026-12-22 查官方頁。拿得到數字才畫進度條 ── */
+  function folOf(d,k){var x=d.platforms[k],hl=(d.hist||[]).length?d.hist[d.hist.length-1]:null;
+    if(x&&x.ok&&x.followers!=null)return x.followers;if(hl&&hl.f&&hl.f[k]!=null)return hl.f[k];return x&&x.followers!=null?x.followers:null;}
+  function moneyView(){
+    var d=S.stats;if(!d)return '<div class="empty">'+IC.inbox+esc(chan().name)+' 還沒有數據</div>';
+    var y=d.platforms.yt||{},ys=folOf(d,'yt'),ev=y.engagedViews90d,t90=Date.now()-90*864e5;
+    var n90=epList(d).filter(function(e){return e.v.yt&&new Date(e.slot).getTime()>=t90;}).length;
+    var rq=function(l,now,tg,tag){var ok=now!=null&&now>=tg;
+      return '<div class="rq"><div class="rl"><span>'+l+(tag?'<em>'+esc(tag)+'</em>':'')+'</span><span class="num">'+(now!=null?'<b>'+fmt(now)+'</b>'+(tg?' ／ ':''):'')+(tg?(tg>=1e4?fmt(tg/1e4)+' 萬':fmt(tg)):'')+'</span></div>'+
+        (now!=null&&tg?'<div class="track'+(ok?' ok':'')+'"><i style="width:'+Math.min(100,now/tg*100).toFixed(1)+'%"></i></div>':'')+'</div>';};
+    var card=function(t,pill,rows){var all=rows.length&&rows.every(function(r){return r[2]&&r[1]!=null&&r[1]>=r[2];});
+      if(!pill&&all)pill=['已達標','ok'];
+      return '<section class="card mon"><div class="gl"><b>'+esc(t)+'</b>'+(pill?'<span class="pill '+pill[1]+'">'+esc(pill[0])+'</span>':'')+'</div>'+rows.map(function(r){return rq(r[0],r[1],r[2],r[3]);}).join('')+'</section>';};
+    var h='<div class="mt8"></div>'+
+      card('YouTube 粉絲贊助',null,[['訂閱',ys,500],['90 天影片',n90,3],['90 天有效 Shorts 觀看',ev,3e6]])+
+      card('YouTube 廣告分潤',null,[['訂閱',ys,1000],['90 天有效 Shorts 觀看',ev,1e7,'2/1 起 2,000 萬']])+
+      card('Facebook 內容營利',['邀請制',''],[])+
+      card('Facebook 星星',null,[['粉絲（連續 30 天）',folOf(d,'fb'),500]])+
+      card('Instagram 禮物',null,[['追蹤',folOf(d,'ig'),500]])+
+      card('TikTok 創作者獎勵',['台灣未開放',''],folOf(d,'tt')!=null?[['粉絲',folOf(d,'tt'),null]]:[]);
+    return h;}
   /* 影片列（12-07 Benson：名稱＋數字是一個單位、不可拆開；日期自己一行；右邊合計＋近 3 小時跟片名頂端對齊） */
   /* 12-09 影片卡平台欄專用（bigN 別處照舊）：≥1 萬「1.2萬」、≥100 萬「123萬」不帶逗號、≥1 億「1.2億」 */
   function pfN(n){if(n==null)return '—';if(n<1e4)return fmt(n);if(Math.round(n/1e4)<1e4){var v=n/1e4;return (v>=100?String(Math.round(v)):String(Math.round(v*10)/10))+'<span class="un">萬</span>';}var y=n/1e8;return (y>=100?String(Math.round(y)):String(Math.round(y*10)/10))+'<span class="un">億</span>';}
@@ -1627,7 +1651,7 @@ body.focus .toast{bottom:calc(88px + var(--sab))}
   var timer=null;
   function boot(){return loadAll().then(function(){
     $('tabs').hidden=false;var hs=(location.hash||'').slice(1).split(':'),t=hs[0]||lsGet(LS_TAB,'data');
-    if(hs[1]&&S.all[hs[1]]&&hs[1]!==S.ch){S.ch=hs[1];lsSet(LS_CH,S.ch);useCh();}if(location.hash)history.replaceState(null,'',location.pathname);setTab(['data','topics','review','msg','report'].indexOf(t)>=0?t:'data');loadToken();
+    if(hs[1]&&S.all[hs[1]]&&hs[1]!==S.ch){S.ch=hs[1];lsSet(LS_CH,S.ch);useCh();}if(location.hash)history.replaceState(null,'',location.pathname);setTab(['data','money','topics','review','msg','report'].indexOf(t)>=0?t:'data');loadToken();
     clearInterval(timer);timer=setInterval(function(){if(!document.hidden)refresh();},90000);});}
   document.addEventListener('visibilitychange',function(){if(document.hidden){document.querySelectorAll('video').forEach(function(v){try{v.pause();}catch(x){}});return;}if(S.keys&&S.stats)refresh();});
 
