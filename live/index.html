@@ -1069,7 +1069,8 @@ body.focus .toast{bottom:calc(88px + var(--sab))}
       card('Facebook 內容營利',['邀請制',''],[['追蹤（等候名單）',folOf(d,'fb'),10000]])+
       card('Facebook 星星',null,[['粉絲（連續 30 天）',folOf(d,'fb'),500]])+
       card('Instagram 禮物',null,[['追蹤',folOf(d,'ig'),500]])+
-      card('TikTok 創作者獎勵',['台灣未開放',''],folOf(d,'tt')!=null?[['粉絲',folOf(d,'tt'),null]]:[]);
+      card('TikTok 創作者獎勵',['台灣未開放',''],[])+
+      card('TikTok 影片禮物',['不符資格',''],folOf(d,'tt')!=null?[['粉絲',folOf(d,'tt'),null]]:[]);
     return h;}
   /* 影片列（12-07 Benson：名稱＋數字是一個單位、不可拆開；日期自己一行；右邊合計＋近 3 小時跟片名頂端對齊） */
   /* 12-09 影片卡平台欄專用（bigN 別處照舊）：≥1 萬「1.2萬」、≥100 萬「123萬」不帶逗號、≥1 億「1.2億」 */
