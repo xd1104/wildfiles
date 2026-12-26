@@ -165,6 +165,13 @@ a{color:inherit}
 .vrow .end{flex:none;width:68px;text-align:right;font-variant-numeric:tabular-nums}   /* 固定寬，四平台欄位才會每張卡對齊 */
 .vrow .end b{display:block;font-size:17px;font-weight:700;line-height:21px;white-space:nowrap}
 .vrow .end small{display:block;font-size:12px;margin-top:2px;white-space:nowrap}
+.vrow .end small i{display:inline-block;width:5px;height:5px;border-radius:50%;margin-right:4px;vertical-align:2px}
+.p3{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:4px 8px 4px 16px;font-size:13px;color:var(--t2);white-space:nowrap}
+.p3 div{display:flex}
+.p3 button{display:inline-flex;align-items:center;gap:4px;height:40px;padding:0 8px;font-size:13px;color:var(--t3)}
+.p3 button i{width:5px;height:5px;border-radius:50%;opacity:.55}
+.p3 button[aria-pressed="true"]{color:var(--t1);font-weight:700;box-shadow:inset 0 -2px 0 var(--acc)}
+.p3 button[aria-pressed="true"] i{opacity:1}
 .new{display:inline-block;font-size:11px;font-weight:700;height:18px;line-height:18px;padding:0 6px;border-radius:4px;background:var(--acc);color:var(--on-acc);vertical-align:1px;margin-right:6px}
 
 /* 一般列表列 */
@@ -1031,10 +1038,11 @@ body.focus .toast{bottom:calc(88px + var(--sab))}
     if(fold)return h;
     h+='<div class="chips rng">'+VR.map(function(v){return '<button class="chip" type="button" data-vr="'+v[0]+'" aria-pressed="'+(r.k===v[0])+'">'+v[1]+'</button>';}).join('')+'</div>';
     if(r.k==='cus')h+='<div class="drng"><input type="date" id="vrA" value="'+esc(r.a||'')+'"><span>–</span><input type="date" id="vrB" value="'+esc(r.b||'')+'"></div>';
-    if(ls.length)h+='<div class="list">'+ls.map(vrow).join('')+'</div>';
+    if(ls.length)h+='<div class="list">'+p3bar()+ls.map(vrow).join('')+'</div>';
     return h;}
   document.addEventListener('click',function(e){var t=e.target,b;if(!t.closest||!t.closest('#app'))return;
     if(t.closest('#vTog')){lsSet(ck('wfl.vfold.'),!vFold());render();return;}
+    if((b=t.closest('[data-p3]'))){if(b.dataset.p3!==p3()){lsSet('wfl.p3',b.dataset.p3);render();}return;}
     if((b=t.closest('[data-vr]'))){var r=vRange(),k=b.dataset.vr;if(k===r.k)return;r.k=k;
       if(k==='cus'&&!r.a&&!r.b){var td=dayNo(Date.now());r.a=ymd(td-6);r.b=ymd(td);}
       lsSet(ck('wfl.vrange.'),r);render();}});
@@ -1084,8 +1092,19 @@ body.focus .toast{bottom:calc(88px + var(--sab))}
   /* 影片列（12-07 Benson：名稱＋數字是一個單位、不可拆開；日期自己一行；右邊合計＋近 3 小時跟片名頂端對齊） */
   /* 12-09 影片卡平台欄專用（bigN 別處照舊）：≥1 萬「1.2萬」、≥100 萬「123萬」不帶逗號、≥1 億「1.2億」 */
   function pfN(n){if(n==null)return '—';if(n<1e4)return fmt(n);if(Math.round(n/1e4)<1e4){var v=n/1e4;return (v>=100?String(Math.round(v)):String(Math.round(v*10)/10))+'<span class="un">萬</span>';}var y=n/1e8;return (y>=100?String(Math.round(y)):String(Math.round(y*10)/10))+'<span class="un">億</span>';}
+  /* 12-26 Benson：近 3 小時可切「全部／單一平台」（之前只算 YouTube）；全頻道共用一個選擇 */
+  function p3(){var k=lsGet('wfl.p3','all');return PFN[k]&&k!=='th'?k:'all';}
+  function d3one(e,k){if(e.bad[k])return null;var H=(S.stats&&S.stats.hist)||[],slotT=T(e.slot),last=null,lt=0;
+    for(var i=H.length-1;i>=0;i--){var t=new Date(H[i].at).getTime(),x=H[i].e&&H[i].e[e.id],v=x?x[k]:null;
+      if(slotT&&t<slotT)break;if(v==null)continue;
+      if(last==null){last=v;lt=t;}else if(t<=lt-3*3600e3)return last-v;}
+    return last!=null&&slotT&&lt-slotT<3*3600e3?last:null;}
+  function d3of(e,k){if(k!=='all')return d3one(e,k);var s=null;PF.forEach(function(p){var v=d3one(e,p.k);if(v!=null)s=(s||0)+v;});return s;}
+  function d3txt(n){return (n>0?'+':n<0?'-':'')+(Math.abs(n)>=1e5?pfN(Math.abs(n)):fmt(Math.abs(n)));}
+  function p3bar(){var k=p3();return '<div class="p3"><span>近 3 小時</span><div role="group" aria-label="近 3 小時看哪個平台">'+[{k:'all'}].concat(PF).map(function(p){
+    return '<button type="button" data-p3="'+p.k+'" aria-pressed="'+(k===p.k)+'"'+(p.c?' aria-label="'+p.n+'"':'')+'>'+(p.c?'<i style="background:'+p.c+'"></i>'+PFN[p.k].s:'全部')+'</button>';}).join('')+'</div></div>';}
   function vrow(e){
-    var E=e.E,w=E.watch,ps=E.push||{},h3=hook3(e),isNew=(Date.now()-new Date(e.slot).getTime())/3600e3<24;
+    var E=e.E,w=E.watch,pk=p3(),d3=d3of(e,pk),h3=hook3(e),isNew=(Date.now()-new Date(e.slot).getTime())/3600e3<24;
     var m='<span class="u">看完 '+(w&&w.v!=null?Math.round(w.v)+'%':'—')+'</span><span class="u">前3秒 '+(h3!=null?(h3.approx?'約':'')+Math.round(h3.v)+'%':'—')+'</span>';
     /* 12-09：固定 YT／TT／IG／FB 四欄（沒有的平台寫「—」、位置不變）；≥1 萬寫「1.2萬」，放不下由 fitPf() 整排縮字級 */
     var pf=PF.map(function(p){var k=p.k,x=k==='yt'?e.views:(e.v[k]?e.v[k].views:null),P=PFN[k],s=pfN(x);
@@ -1094,7 +1113,7 @@ body.focus .toast{bottom:calc(88px + var(--sab))}
     return '<button class="vrow" type="button" data-ep="'+esc(e.id)+'">'+thumb(S.ch,e.no,(e.v.yt||{}).id)+
       '<span class="main"><span class="t">'+esc(cleanTitle(e.title))+'</span>'+
       (e.slot||isNew?'<span class="dt">'+(isNew?'<span class="new">新</span>':'')+(e.slot?mdw(T(e.slot)):'')+'</span>':'')+'<span class="m">'+m+'</span><span class="pf">'+pf+'</span></span>'+
-      '<span class="end"><b>'+(e.total>=1e6?pfN(e.total):fmt(e.total))+'</b>'+(ps.d3!=null?'<small class="'+(ps.d3>0?'up':'mute')+'">+'+(ps.d3>=1e5?pfN(ps.d3):fmt(ps.d3))+' 3h</small>':'')+'</span></button>';}
+      '<span class="end"><b>'+(e.total>=1e6?pfN(e.total):fmt(e.total))+'</b>'+(d3!=null?'<small class="'+(d3>0?'up':'mute')+'">'+(pk!=='all'?'<i style="background:'+PFN[pk].c+'"></i>':'')+d3txt(d3)+'</small>':'')+'</span></button>';}
   /* 各平台：觀看、粉絲（＋24 小時）；沒抓到的平台在名稱下標 */
   function platRows(d){var h24=past(d.hist||[],24);
     var dl=function(n){return n!=null&&n>0?' <span class="up">+'+fmt(n)+'</span>':'';};
@@ -1222,11 +1241,11 @@ body.focus .toast{bottom:calc(88px + var(--sab))}
     CMR[c.id]={c:c,ep:e.id};
     return (r&&r.s==='failed'?'<div class="mine bad"><b>↳ 沒回成功</b>'+esc(r.text)+'<small>'+esc(r.why||'')+'</small></div>':'')+'<div class="act"><button class="btn sm ghost" type="button" data-cr="'+esc(c.id)+'">'+(r&&r.s==='failed'?'再回一次':'回覆')+'</button></div>';}
   function detailBody(e){
-    var E=e.E,y=e.v.yt||{},h3=hook3(e),slotT=T(e.slot),d3=(E.push||{}).d3,young=slotT&&(Date.now()-slotT)<3*3600e3,w=E.watch,hb=E.hookYt&&E.hookYt.base!=null?E.hookYt.base:E.hook&&E.hook.base,bn=badNote(e);
+    var E=e.E,y=e.v.yt||{},h3=hook3(e),slotT=T(e.slot),d3=d3of(e,'all'),young=slotT&&(Date.now()-slotT)<3*3600e3,w=E.watch,hb=E.hookYt&&E.hookYt.base!=null?E.hookYt.base:E.hook&&E.hook.base,bn=badNote(e);
     var avg=w&&w.v!=null?w.v:(y.avgPct!=null&&!e.bad.yt?y.avgPct:null),subs=y.subsGained!=null?y.subsGained:y.ytaSubs,sp=[],st=null;
     [['yt',subs],['fb',(e.v.fb||{}).followsGained]].forEach(function(x){if(x[1]!=null){st=(st||0)+x[1];sp.push(PFN[x[0]].s+' '+(x[1]>0?'+':'')+fmt(x[1]));}});
     var h='<div class="dhero"><h2>'+esc(cleanTitle(e.title))+'</h2><div class="m">'+(slotT?mdw(slotT)+hhmm(slotT)+' 發':'')+(E.dur?'・'+Math.round(E.dur)+' 秒':'')+'</div></div>';
-    h+='<div class="tiles"><div class="tile"><div class="l">合計觀看</div><div class="v">'+fmt(e.total)+'</div><div class="d">'+(d3!=null?'<span class="'+(d3>0?'up':'mute')+'">+'+fmt(d3)+'</span> 3 小時':(young&&e.total?'<span class="up">+'+fmt(e.total)+'</span> 發片後':''))+(bn?(d3!=null||(young&&e.total)?'・':'')+esc(bn):'')+'</div></div>'+
+    h+='<div class="tiles"><div class="tile"><div class="l">合計觀看</div><div class="v">'+fmt(e.total)+'</div><div class="d">'+(d3!=null?'<span class="'+(d3>0?'up':'mute')+'">'+d3txt(d3)+'</span> 3 小時':(young&&e.total?'<span class="up">+'+fmt(e.total)+'</span> 發片後':''))+(bn?(d3!=null||(young&&e.total)?'・':'')+esc(bn):'')+'</div></div>'+
       '<div class="tile"><div class="l">平均看完</div><div class="v">'+(avg!=null?Math.round(avg)+'%':'—')+'</div><div class="d">YouTube</div></div>'+
       '<div class="tile"><div class="l">前 3 秒留下</div><div class="v">'+(h3!=null?(h3.approx?'約':'')+Math.round(h3.v)+'%':'—')+'</div><div class="d">'+(hb!=null?'平常 '+Math.round(hb)+'%':'&nbsp;')+'</div></div>'+
       '<div class="tile"><div class="l">新訂閱</div><div class="v">'+(st!=null?(st>0?'+':'')+fmt(st):'—')+'</div><div class="d">'+(sp.length?sp.join(' · '):'&nbsp;')+'</div></div></div>';
