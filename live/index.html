@@ -794,7 +794,7 @@ body.focus .toast{bottom:calc(88px + var(--sab))}
     if(cold.length)h+='<div class="strip" role="status"><i></i><span>'+cold.length+' 件等電腦接手：'+esc(cold.map(function(b){return (b.no?b.no+' ':'')+b.k;}).join('、'))+'</span></div>';
     return h;}
   /* App bar（頻道）：頭像＋名稱▾ ⇒ 頻道選單；右邊「● N 分鐘前」按了＝重新整理（>25 分橘、>60 分紅） */
-  var AVATAR={wildfiles:'../avatar.jpg',puff:'../avatar-puff.png',scheme:'../avatar-scheme.png'};
+  var AVATAR={wildfiles:'../avatar.jpg',puff:'../avatar-puff.png',scheme:'../avatar-scheme.png',news:'../avatar-news.png'};
   function avHTML(c){return AVATAR[c.id]?'<img class="av" src="'+AVATAR[c.id]+'" alt="">':'<span class="av" style="--c:'+(CHC[c.id]||'#888')+'" aria-hidden="true">'+esc((c.name||'?').charAt(0))+'</span>';}
   function chBar(){var c=chan(),hot=S.chans.some(function(x){return x.id!==S.ch&&todosOf(x.id).length;});
     var age=S.statsT?(Date.now()/1000)-S.statsT:null,st=age==null?'':age>60*60?'bad':age>25*60?'warn':'',lab=age==null?'重新整理':ago(age);
@@ -896,7 +896,7 @@ body.focus .toast{bottom:calc(88px + var(--sab))}
     if((b=t.closest('#bSend'))){var n=$('bNote');bossSend('','',n?n.value.trim():'',b);}});
   document.addEventListener('input',function(e){var t=e.target;if(t&&t.id&&(t.id==='bNote'||t.id.indexOf('bqn-')===0)){(S.bd=S.bd||{})[t.id]=t.value;}});
   /* ── 12-07 訊息中心（全頻道）：要你決定（asks）→ 等你處理（各頻道挑題／審稿／審片／規則）→ 通知（alerts，留 3 天）→ 處理過 ── */
-  var CHC={wildfiles:'#5CC98A',puff:'#FF9F43',scheme:'#FFD23F',joke:'#7FB2FF'};
+  var CHC={wildfiles:'#5CC98A',puff:'#FF9F43',scheme:'#FFD23F',joke:'#7FB2FF',news:'#E86A5C'};
   function chTag(cid,no){var c=cid?chan(cid):null;return '<span class="mch"><i style="background:'+(CHC[cid]||'var(--faint)')+'"></i>'+esc(c?c.name:'製作人')+(no?' '+no2(no):'')+'</span>';}
   function askOpen(){var P=bossPend();return (bossW().asks||[]).filter(function(q){return !q.answer&&!P.some(function(a){return a.q===q.id;});});}
   function todoAll(){var out=[];S.chans.forEach(function(c){var cid=c.id,V=(((S.all[cid]||{}).work)||{}).videos||{};
