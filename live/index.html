@@ -363,7 +363,7 @@ textarea.in:focus{outline:none;border-color:var(--acc)}
 .pcell .pv{font-size:18px;font-weight:700;margin-top:4px;white-space:nowrap;font-variant-numeric:tabular-nums}
 .pgrid.g5 .pcell{padding:10px 6px}
 .pgrid.g5 .pcell .pv{font-size:15px}
-.pcell .ps{font-size:12px;color:var(--t2);white-space:nowrap;min-height:17px;overflow:hidden;text-overflow:ellipsis}
+.pcell .ps{font-size:12px;line-height:17px;color:var(--t2);white-space:nowrap;min-height:34px;overflow:hidden;text-overflow:ellipsis}
 .pcell svg{display:block;width:100%;height:24px;margin-top:6px}
 .pcell .g{font-size:12px;margin-top:2px;white-space:nowrap;font-variant-numeric:tabular-nums}
 .pcell.off .pv{color:var(--t3)}
@@ -1105,7 +1105,7 @@ body.focus .toast{bottom:calc(88px + var(--sab))}
     return '<button type="button" data-p3="'+p.k+'" aria-pressed="'+(k===p.k)+'"'+(p.c?' aria-label="'+p.n+'"':'')+'>'+(p.c?'<i style="background:'+p.c+'"></i>'+PFN[p.k].s:'全部')+'</button>';}).join('')+'</div></div>';}
   function vrow(e){
     var E=e.E,w=E.watch,pk=p3(),d3=d3of(e,pk),h3=hook3(e),isNew=(Date.now()-new Date(e.slot).getTime())/3600e3<24;
-    var m='<span class="u">看完 '+(w&&w.v!=null?Math.round(w.v)+'%':'—')+'</span><span class="u">前3秒 '+(h3!=null?(h3.approx?'約':'')+Math.round(h3.v)+'%':'—')+'</span>';
+    var m='<span class="u">平均看 '+(w&&w.v!=null?Math.round(w.v)+'%':'—')+'</span><span class="u">前3秒 '+(h3!=null?(h3.approx?'約':'')+Math.round(h3.v)+'%':'—')+'</span>';
     /* 12-09：固定 YT／TT／IG／FB 四欄（沒有的平台寫「—」、位置不變）；≥1 萬寫「1.2萬」，放不下由 fitPf() 整排縮字級 */
     var pf=PF.map(function(p){var k=p.k,x=k==='yt'?e.views:(e.v[k]?e.v[k].views:null),P=PFN[k],s=pfN(x);
       if(x!=null&&e.bad[k])return '<span class="u" title="'+P.n+' 流程出錯，不算"><i style="background:var(--t3)"></i><s>'+s+'</s></span>';
@@ -1213,7 +1213,7 @@ body.focus .toast{bottom:calc(88px + var(--sab))}
       var pn='<div class="pn"><i style="background:'+c+'"></i>'+nm+'</div>';
       if(!x)return '<div class="pcell off">'+pn+'<div class="pv">—</div><div class="ps">'+(k==='th'?'沒數據':'沒有這支')+'</div>'+man(k)+'</div>';
       if(bad)return '<div class="pcell badc">'+pn+'<div class="pv">'+fmt(k==='yt'?e.views:x.views)+'</div><div class="warnt">流程出錯</div>'+man(k)+'</div>';
-      var s=k==='tt'?'看完 —':x.avgPct!=null?'看完 '+x.avgPct+'%':'&nbsp;';
+      var s=k==='tt'?'平均看<br>—':x.avgPct!=null?'平均看<br>'+x.avgPct+'%':'&nbsp;';
       var sp=spark(hist,e.id,k,slotT,c);
       return '<div class="pcell">'+pn+'<div class="pv">'+fmt(k==='yt'?e.views:x.views)+'</div><div class="ps">'+s+'</div>'+(sp.svg||'<svg viewBox="0 0 100 24"></svg>')+
         '<div class="g '+(sp.d3>0?'up':'mute')+'">'+(sp.d3==null?'&nbsp;':'+'+fmt(sp.d3))+'</div>'+man(k)+'</div>';}).join('')+'</div>';}
@@ -1246,7 +1246,7 @@ body.focus .toast{bottom:calc(88px + var(--sab))}
     [['yt',subs],['fb',(e.v.fb||{}).followsGained]].forEach(function(x){if(x[1]!=null){st=(st||0)+x[1];sp.push(PFN[x[0]].s+' '+(x[1]>0?'+':'')+fmt(x[1]));}});
     var h='<div class="dhero"><h2>'+esc(cleanTitle(e.title))+'</h2><div class="m">'+(slotT?mdw(slotT)+hhmm(slotT)+' 發':'')+(E.dur?'・'+Math.round(E.dur)+' 秒':'')+'</div></div>';
     h+='<div class="tiles"><div class="tile"><div class="l">合計觀看</div><div class="v">'+fmt(e.total)+'</div><div class="d">'+(d3!=null?'<span class="'+(d3>0?'up':'mute')+'">'+d3txt(d3)+'</span> 3 小時':(young&&e.total?'<span class="up">+'+fmt(e.total)+'</span> 發片後':''))+(bn?(d3!=null||(young&&e.total)?'・':'')+esc(bn):'')+'</div></div>'+
-      '<div class="tile"><div class="l">平均看完</div><div class="v">'+(avg!=null?Math.round(avg)+'%':'—')+'</div><div class="d">YouTube</div></div>'+
+      '<div class="tile"><div class="l">平均看</div><div class="v">'+(avg!=null?Math.round(avg)+'%':'—')+'</div><div class="d">YouTube</div></div>'+
       '<div class="tile"><div class="l">前 3 秒留下</div><div class="v">'+(h3!=null?(h3.approx?'約':'')+Math.round(h3.v)+'%':'—')+'</div><div class="d">'+(hb!=null?'平常 '+Math.round(hb)+'%':'&nbsp;')+'</div></div>'+
       '<div class="tile"><div class="l">新訂閱</div><div class="v">'+(st!=null?(st>0?'+':'')+fmt(st):'—')+'</div><div class="d">'+(sp.length?sp.join(' · '):'&nbsp;')+'</div></div></div>';
     var rv=retView(e,epList(S.stats));if(rv)h+=sh('留存')+'<div class="card">'+rv+'</div>';
