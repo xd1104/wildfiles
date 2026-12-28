@@ -378,16 +378,19 @@ textarea.in:focus{outline:none;border-color:var(--acc)}
 .chip::after{content:"";position:absolute;inset:-4px 0}
 .chip[aria-pressed="true"]{background:var(--t1);color:var(--bg)}
 .chip i{width:7px;height:7px;border-radius:50%}
-.cm{padding:12px 16px}
-.cm .who{display:flex;align-items:center;gap:8px;font-size:13px;min-width:0}
-.cm .who b{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
-.cm .who .tm{margin-left:auto;color:var(--t3);font-size:12px;white-space:nowrap}
-.cm p{margin:4px 0 0;font-size:15px;line-height:1.5;overflow-wrap:anywhere}
-.cm .act{margin-top:8px}
-.cm.rp{padding-left:40px}
-.cm .mine{margin-top:6px;font-size:13px;color:var(--t2)} .cm .mine b{color:var(--up);font-weight:600;margin-right:6px}
-.cm .mine.ing b{color:var(--acc)} .cm .mine.bad b{color:var(--down)}
-.cm .mine small{display:block;font-size:12px;color:var(--t3)}
+/* 12-28 Benson：留言不顯示名字、不手動回；一則一行、頻道的回覆縮成下面一行小字 */
+#cmBox .chips{gap:6px;padding-bottom:4px}
+#cmBox .chip{height:30px;padding:0 11px;font-size:13px;border-radius:15px;background:none;box-shadow:inset 0 0 0 1px var(--line2);color:var(--t2)}
+#cmBox .chip[aria-pressed="true"]{background:var(--s3);box-shadow:none;color:var(--t1)}
+.cm{padding:10px 0;font-size:14px;line-height:1.45}
+.cm+.cm{border-top:1px solid var(--line)}
+.cm .q{display:flex;align-items:baseline;gap:8px}
+.cm .q i{flex:none;width:6px;height:6px;border-radius:50%;transform:translateY(-2px)}
+.cm .q span{flex:1;min-width:0;overflow-wrap:anywhere;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}.cm.open .q span{display:block}
+.cm .q time{flex:none;color:var(--t3);font-size:11.5px;font-variant-numeric:tabular-nums}
+.cm .a{margin:3px 0 0 14px;padding-left:9px;border-left:2px solid var(--line2);color:var(--t2);font-size:13px;overflow-wrap:anywhere}
+.cm .a.me{border-left-color:var(--acc)}
+.cmmore{display:block;width:100%;height:40px;margin-top:2px;color:var(--t2);font-size:13px;text-align:center}
 
 /* 訊息 */
 .ask{padding:16px;margin-bottom:8px}
@@ -1228,18 +1231,13 @@ body.focus .toast{bottom:calc(88px + var(--sab))}
     /* 10-29：回覆緊跟在原留言下面 */
     var ids={},kids={};list.forEach(function(c){ids[c.id]=1;});
     var tops=list.filter(function(c){if(c.parent&&ids[c.parent]){(kids[c.parent]=kids[c.parent]||[]).unshift(c);return false;}return true;});
-    list=[];tops.forEach(function(c){list.push(c);(kids[c.id]||[]).forEach(function(k){list.push(k);});});
-    return f+'<div class="list">'+list.map(function(c){var P=PFN[c.p]||{c:'var(--t3)',s:c.p};
-      return '<div class="cm'+(c.reply?' rp':'')+'"><div class="who"><span class="dot" style="width:7px;height:7px;background:'+P.c+'"></span><b>'+(c.reply?'↳ ':'')+esc(c.name||'（沒有名字）')+'</b>'+(c.own?'<span class="pill acc">頻道</span>':'')+'<span class="tm">'+esc(P.s)+'・'+hmTxt(c.at)+'</span></div><p>'+esc(c.text)+'</p>'+replyRow(c,e)+'</div>';}).join('')+'</div>';}
-  /* 10-25 Benson：後台直接回觀眾留言。IG／FB 走 API；YouTube 要另外授權（work.replyYT 有值才開）；梗到了的 IG 是 Instagram 登入、還沒開留言權限 */
-  function canReply(c){if(c.own)return false;if(c.p==='fb')return true;if(c.p==='ig')return S.ch!=='joke';if(c.p==='yt')return !!(S.work&&S.work.replyYT);return false;}
-  var CMR={};   /* 回覆輸入頁要用的留言（id → {c, ep}） */
-  function replyRow(c,e){var R=(S.work&&S.work.replies)||{},r=R[c.id],pd=pendFor(S.ch,'reply','cid',c.id);
-    if(pd)return '<div class="mine ing"><b>↳ 你・傳送中</b>'+esc(pd.text)+'</div>';
-    if(r&&r.s==='sent')return '<div class="mine"><b>↳ 你</b>'+esc(r.text)+'</div>';
-    if(!canReply(c))return '';
-    CMR[c.id]={c:c,ep:e.id};
-    return (r&&r.s==='failed'?'<div class="mine bad"><b>↳ 沒回成功</b>'+esc(r.text)+'<small>'+esc(r.why||'')+'</small></div>':'')+'<div class="act"><button class="btn sm ghost" type="button" data-cr="'+esc(c.id)+'">'+(r&&r.s==='failed'?'再回一次':'回覆')+'</button></div>';}
+    /* 12-28 Benson：不顯示名字、拿掉回覆鈕（都由 AI 回）；預設先列 12 則 */
+    var RR=(S.work&&S.work.replies)||{},MAX=12,shown=DT.cmAll?tops:tops.slice(0,MAX);
+    var sub=function(t,me){return '<div class="a'+(me?' me':'')+'">'+esc(t)+'</div>';};
+    return f+'<div>'+shown.map(function(c){var r=RR[c.id];
+      return '<div class="cm"><div class="q"><i style="background:'+(PFN[c.p]||{c:'var(--t3)'}).c+'"></i><span>'+esc(c.text)+'</span><time>'+hmTxt(c.at)+'</time></div>'+
+        (r&&r.s==='sent'?sub(r.text,true):'')+(kids[c.id]||[]).map(function(k){return sub(k.text,k.own);}).join('')+'</div>';}).join('')+'</div>'+
+      (tops.length>shown.length?'<button class="cmmore" type="button" data-cmall="1">再看 '+(tops.length-shown.length)+' 則</button>':'');}
   function detailBody(e){
     var E=e.E,y=e.v.yt||{},h3=hook3(e),slotT=T(e.slot),d3=d3of(e,'all'),young=slotT&&(Date.now()-slotT)<3*3600e3,w=E.watch,hb=E.hookYt&&E.hookYt.base!=null?E.hookYt.base:E.hook&&E.hook.base,bn=badNote(e);
     var avg=w&&w.v!=null?w.v:(y.avgPct!=null&&!e.bad.yt?y.avgPct:null),subs=y.subsGained!=null?y.subsGained:y.ytaSubs,sp=[],st=null;
@@ -1257,7 +1255,7 @@ body.focus .toast{bottom:calc(88px + var(--sab))}
   function fillDetail(e,keep){var sc=$('dScroll'),top=sc.scrollTop,n=cmCount(e);
     $('dTitle').textContent=no2(e.no);$('dSub').textContent=chan().name;$('dToCm').textContent='留言 '+n;$('dToCm').hidden=!n;
     $('dBody').innerHTML=detailBody(e);sc.scrollTop=keep?top:0;}
-  function openDetail(id){DT.ep=id;DT.cf='all';var e=curEp();if(!e){DT.ep=null;return;}
+  function openDetail(id){DT.ep=id;DT.cf='all';DT.cmAll=false;var e=curEp();if(!e){DT.ep=null;return;}
     fillDetail(e,false);var d=$('detail');d.hidden=false;d.classList.add('enter');
     requestAnimationFrame(function(){requestAnimationFrame(function(){d.classList.remove('enter');});});
     try{history.pushState({wfDetail:id},'');}catch(x){}
@@ -1271,8 +1269,9 @@ body.focus .toast{bottom:calc(88px + var(--sab))}
   document.addEventListener('keydown',function(ev){if(ev.key==='Escape'&&!$('detail').hidden)closeDetail(false);});
   $('dToCm').addEventListener('click',function(){var el=document.getElementById('s-cm');if(el)$('dScroll').scrollTop=el.offsetTop-64;});
   $('dBody').addEventListener('click',function(ev){
-    var b=ev.target.closest('[data-cf]');if(b){var e=curEp();if(!e)return;DT.cf=b.dataset.cf;$('cmBox').innerHTML=comments(e);return;}
-    var cr=ev.target.closest('[data-cr]');if(cr){openSheet(cr.dataset.cr,'reply');return;}});
+    var b=ev.target.closest('[data-cf]');if(b){var e=curEp();if(!e)return;DT.cf=b.dataset.cf;DT.cmAll=false;$('cmBox').innerHTML=comments(e);return;}
+    var cq=ev.target.closest('.cm .q');if(cq){cq.parentNode.classList.toggle('open');return;}   /* 長留言只露 3 行，點一下展開 */
+    if(ev.target.closest('[data-cmall]')){var e2=curEp();if(e2){DT.cmAll=true;$('cmBox').innerHTML=comments(e2);}}});
 
   /* ── 挑題／挑商品（Focus 頁）＋買了啦發片日程 ── */
   /* 10-07i：發片日程（channels.json 的 schedule）。next 的 ok＝看過官方 DM 確認；沒確認的標「推算」 */
@@ -1605,25 +1604,19 @@ body.focus .toast{bottom:calc(88px + var(--sab))}
     document.querySelectorAll('[data-rno]').forEach(function(b){b.addEventListener('click',function(){busyBtn(b,'');decideRule(b.dataset.rno,'no');});});
     document.querySelectorAll('[data-redit]').forEach(function(b){b.addEventListener('click',function(){openSheet(b.dataset.redit,'rule');});});
   }
-  /* 修改意見輸入頁（全螢幕、跟 visualViewport 高度；審片、審稿、規則、回覆共用） */
+  /* 修改意見輸入頁（全螢幕、跟 visualViewport 高度；審片、審稿、規則共用） */
   var sheetEp=null,sheetMode='';
-  function noteKey(e){return ck(sheetMode==='script'?'wfl.snote.':sheetMode==='rule'?'wfl.rnote.':sheetMode==='reply'?'wfl.reply.':'wfl.note.')+e;}
+  function noteKey(e){return ck(sheetMode==='script'?'wfl.snote.':sheetMode==='rule'?'wfl.rnote.':'wfl.note.')+e;}
   function openSheet(e,mode){sheetEp=e;sheetMode=mode||'';var t;
-    if(sheetMode==='reply'){var x=CMR[e];t='回覆 '+((x&&x.c.name)||'這則留言');}
-    else if(sheetMode==='rule')t='這條規則要怎麼改';
+    if(sheetMode==='rule')t='這條規則要怎麼改';
     else{var v=S.work.videos[e];t='要修改 '+no2(v.no)+(sheetMode==='script'?' 稿子':'');}
-    $('shTitle').textContent=t;$('shText').placeholder=sheetMode==='reply'?'要回什麼':'要改哪裡';$('shText').value=lsGet(noteKey(e),'');
+    $('shTitle').textContent=t;$('shText').placeholder='要改哪裡';$('shText').value=lsGet(noteKey(e),'');
     $('sheet').hidden=false;$('shText').focus();}
   function closeSheet(){$('sheet').hidden=true;$('shText').blur();sheetEp=null;}
   $('shText').addEventListener('input',function(){if(sheetEp)lsSet(noteKey(sheetEp),$('shText').value);});
   $('shCancel').addEventListener('click',closeSheet);
   $('shSend').addEventListener('click',function(){var n=$('shText').value.trim();if(!n){toast('還沒寫字');return;}var e=sheetEp,m=sheetMode;closeSheet();
-    if(m==='reply'){sendReply(e,n);return;}
     if(m==='rule')decideRule(e,'edit',n);else if(m==='script')decideScript(e,'revise',n);else decide(e,'revise',n);});
-  function sendReply(id,text){var x=CMR[id];if(!x)return;
-    send({type:'reply',ch:S.ch,ep:x.ep,plat:x.c.p,cid:id,parent:x.c.parent||'',text:text}).then(function(){try{localStorage.removeItem(ck('wfl.reply.')+id);}catch(y){}
-      toast('收到，約 10 分鐘內會回出去',true);var e=curEp();if(e&&$('cmBox'))$('cmBox').innerHTML=comments(e);})
-      .catch(function(err){toast(sendErr(err));});}
   function decideScript(e,dec,note){var v=S.work.videos[e],P=spickOf(e,v);
     send({type:'script',ch:S.ch,ep:e,decision:dec,pick:dec==='ok'?P.sel:{},note:note||''}).then(function(){try{localStorage.removeItem(ck('wfl.snote.')+e);}catch(x){}
       toast(dec==='ok'?'收到，電腦收到後就開始做片':'收到，會照你的意見改稿',true);setFocus(null);})
