@@ -803,10 +803,10 @@ body.focus .toast{bottom:calc(88px + var(--sab))}
     function close(){sc.classList.remove('on');el.classList.remove('on');setTimeout(function(){sc.remove();el.remove();},260);}
     sc.addEventListener('click',close);el.addEventListener('click',function(ev){onClick(ev,close);});return close;}
   function chSheet(){
-    var h=S.chans.map(function(c){var n=todosOf(c.id).length,hold=(((S.all[c.id]||{}).work||{}).week||{}).hold;
-      return '<button class="lrow" type="button" data-ch="'+esc(c.id)+'">'+avHTML(c)+'<div class="main"><div class="t">'+esc(c.name)+'</div><div class="m">'+esc([c.owner,hold?'暫停中':'',c.active===false?'籌備中':''].filter(Boolean).join('・'))+'</div></div>'+
+    var h=S.chans.map(function(c){var n=todosOf(c.id).length,hold=(((S.all[c.id]||{}).work||{}).week||{}).hold,st=[hold?'暫停中':'',c.active===false?'籌備中':''].filter(Boolean).join('・');
+      return '<button class="lrow" type="button" data-ch="'+esc(c.id)+'">'+avHTML(c)+'<div class="main"><div class="t">'+esc(c.name)+'</div>'+(st?'<div class="m">'+st+'</div>':'')+'</div>'+
         (n?'<span class="pill acc">'+n+' 件</span>':'')+(c.id===S.ch?'<svg class="sel" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>':'<span style="width:22px;flex:none"></span>')+'</button>';}).join('');
-    h+='<div class="sep"></div>'+pushRow()+'<div class="ver">版本 12-22</div>';
+    h+='<div class="sep"></div>'+pushRow()+'<div class="ver">版本 12-29</div>';
     bsheet(h,function(ev,close){var b=ev.target.closest('[data-ch]');if(b){close();if(S.all[b.dataset.ch])setCh(b.dataset.ch);}});}
 
   /* ── 手機提醒（10-05）：題目出來了、有片可以審時，電腦的 work.py 推 Web Push 過來 ──
