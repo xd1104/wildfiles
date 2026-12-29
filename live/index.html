@@ -431,6 +431,22 @@ textarea.in:focus{outline:none;border-color:var(--acc)}
 .mon .rl .num b{font-size:15px;font-weight:600;color:var(--t1)}
 .mon .rl em{font-style:normal;font-size:11px;color:var(--warn);margin-left:6px;white-space:nowrap}
 .mon .dn{display:flex;flex-wrap:wrap;gap:4px 12px;margin-top:8px;font-size:12px;color:var(--up)}
+/* 臉書收益（12-30） */
+.er .top{display:flex;justify-content:space-between;align-items:center}
+.er .big{font-size:34px;font-weight:700;line-height:1.15;margin-top:10px}
+.er .sub{font-size:13px;color:var(--t2);margin-top:3px}
+.er .two{display:grid;grid-template-columns:1fr 1fr;margin-top:14px;padding-top:14px;border-top:1px solid var(--line)}
+.er .bars{display:flex;align-items:flex-end;gap:3px;height:84px;margin-top:18px}
+.er .bars i{flex:1;background:var(--fb);border-radius:3px 3px 0 0;min-height:2px;opacity:.55}
+.er .bars i:last-child{opacity:1}
+.er .ax{display:flex;justify-content:space-between;font-size:11px;color:var(--t3);margin-top:6px}
+.er .ty{display:grid;grid-template-columns:36px 1fr 78px;gap:10px;align-items:center;font-size:14px}
+.er .ty+.ty{margin-top:12px}
+.er .ty .track{margin:0;height:6px;border-radius:3px}.er .ty .track i{background:var(--fb);min-width:0}
+.er .ty b{font-weight:600;text-align:right;white-space:nowrap}
+.card.elst{padding:14px 0 6px}.elst h3{margin:0 0 4px;padding:0 16px;font-size:15px;font-weight:600}
+.elst .vrow{align-items:center}.elst .vrow .end{width:auto}
+.tg{font-size:11px;color:var(--t2);background:var(--s2);border-radius:4px;padding:1px 6px;margin-right:6px}
 .foot{font-size:11px;color:var(--t3);text-align:center;margin-top:20px}
 
 /* 底部分頁 */
@@ -1051,6 +1067,32 @@ body.focus .toast{bottom:calc(88px + var(--sab))}
   /* ── 盈利（12-22）：各平台營利門檻；門檻 2026-12-22 查官方頁。拿得到數字才畫進度條 ── */
   function folOf(d,k){var x=d.platforms[k],hl=(d.hist||[]).length?d.hist[d.hist.length-1]:null;
     if(x&&x.ok&&x.followers!=null)return x.followers;if(hl&&hl.f&&hl.f[k]!=null)return hl.f[k];return x&&x.followers!=null?x.followers:null;}
+  /* 12-30 Benson：臉書內容營利收益（stats.earn，live/fb_earn.py）；美元 × 當天匯率換台幣；最近一天＝臉書已結算的最後一天，不寫「昨天」 */
+  function earnView(d){
+    var E=d.earn;if(!E||!(E.days||[]).length)return '';
+    var ds=E.days.slice(),rt=E.rate,k;
+    for(k=0;k<2&&ds.length>1&&!ds[ds.length-1].usd&&ds[ds.length-2].usd;k++)ds.pop();   /* 還沒算出來的那一兩天先不顯示 */
+    var last=ds[ds.length-1],mo=last.d.slice(0,7),ms=ds.filter(function(x){return x.d.slice(0,7)===mo;});
+    var sum=function(a,f){return a.reduce(function(n,x){return n+(x[f]||0);},0);};
+    var n2=function(n){return n>0&&n<10?n.toFixed(2):n<100?String(Math.round(n*10)/10):fmt(Math.round(n));};
+    var nt=function(u){return rt?'NT$'+n2(u*rt):'US$'+n2(u);};
+    var sd=function(x){return (+x.slice(5,7))+'/'+(+x.slice(8,10));};
+    var tot=sum(ms,'usd'),vw=sum(ms,'views'),hi=Math.max.apply(null,ms.map(function(x){return x.usd;}))||1;
+    var h='<section class="card er mon"><div class="top"><div class="pt"><i style="background:var(--fb)"></i>臉書收益</div><span class="pill">'+(+mo.slice(5))+' 月</span></div>'+
+      '<div class="big num">'+nt(tot)+'</div>'+(rt?'<div class="sub num">US$'+tot.toFixed(2)+'</div>':'')+
+      '<div class="two"><div class="kpi"><div class="l">'+sd(last.d)+'</div><div class="v num">'+nt(last.usd)+'</div></div>'+
+      '<div class="kpi"><div class="l">每千次觀看</div><div class="v num">'+(vw&&tot?nt(tot/vw*1000):'—')+'</div></div></div>'+
+      '<div class="bars">'+ms.map(function(x){return '<i style="height:'+(x.usd/hi*100).toFixed(1)+'%"></i>';}).join('')+'</div>'+
+      '<div class="ax num"><span>'+sd(ms[0].d)+'</span>'+(ms.length>1?'<span>'+sd(last.d)+'</span>':'')+'</div></section>';
+    var ty=[['Reel','reel'],['照片','photo'],['文字','text'],['限動','story']].map(function(t){return [t[0],sum(ms,t[1])];}),th=Math.max.apply(null,ty.map(function(t){return t[1];}))||1;
+    h+='<section class="card er">'+ty.map(function(t){return '<div class="ty"><span>'+t[0]+'</span><div class="track"><i style="width:'+(t[1]/th*100).toFixed(1)+'%"></i></div><b class="num">'+nt(t[1])+'</b></div>';}).join('')+'</section>';
+    var KN={reel:'Reel',photo:'照片',text:'文字'},EL=epList(d);
+    if((E.top||[]).length)h+='<section class="card elst"><h3>賺最多</h3>'+E.top.slice(0,5).map(function(p){
+      var e=p.ep&&EL.filter(function(x){return x.id===p.ep;})[0],tag=e?'button':'div';
+      return '<'+tag+' class="vrow"'+(e?' type="button" data-ep="'+esc(e.id)+'"':'')+'>'+(e?thumb(S.ch,e.no,(e.v.yt||{}).id):'<span class="thumb">'+(p.img?'<img src="'+esc(p.img)+'" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">':'')+'</span>')+
+        '<span class="main"><span class="t">'+esc(cleanTitle(e?e.title:p.title))+'</span><span class="dt"><span class="tg">'+(KN[p.kind]||'文字')+'</span>'+mdT(T(p.at))+(p.views?'　'+bigN(p.views)+' 觀看':'')+'</span></span>'+
+        '<span class="end"><b>'+nt(p.usd)+'</b></span></'+tag+'>';}).join('')+'</section>';
+    return h;}
   function moneyView(){
     var d=S.stats;if(!d)return '<div class="empty">'+IC.inbox+esc(chan().name)+' 還沒有數據</div>';
     var y=d.platforms.yt||{},ys=folOf(d,'yt'),ev=y.engagedViews90d,t90=Date.now()-90*864e5;
@@ -1066,10 +1108,10 @@ body.focus .toast{bottom:calc(88px + var(--sab))}
         todo.map(rq).join('')+(done.length?'<div class="dn">'+done.map(function(r){return '<span>✓ '+esc(r[0])+' '+W(r[1])+'</span>';}).join('')+'</div>':'')+'</div>';};
     var PN={yt:'YouTube',fb:'Facebook',ig:'Instagram',tt:'TikTok'};
     var plat=function(k,plans){var P=PFN[k];return '<section class="card mon"><div class="pt"><i style="background:'+P.c+'"></i>'+PN[k]+'</div>'+plans.join('')+'</section>';};
-    var h='<div class="mt8"></div>'+
+    var h='<div class="mt8"></div>'+earnView(d)+
       plat('yt',[plan('粉絲贊助',null,[['訂閱',ys,500],['90 天有效觀看',ev,3e6],['90 天影片',n90,3]]),
                  plan('廣告分潤',null,[['訂閱',ys,1000],['90 天有效觀看',ev,1e7,'2/1 起 2,000 萬']])])+
-      plat('fb',[plan('內容營利',['邀請制',''],[['追蹤',folOf(d,'fb'),10000]]),
+      plat('fb',[(d.earn?plan('內容營利',['已開通','ok'],[]):plan('內容營利',['邀請制',''],[['追蹤',folOf(d,'fb'),10000]])),
                  plan('星星',['未開通',''],[['粉絲（連續 30 天）',folOf(d,'fb'),500]])])+
       plat('ig',[plan('禮物',['帳號資歷未達','warn'],[['追蹤',folOf(d,'ig'),500]])])+
       plat('tt',[plan('訂閱',null,[['粉絲',folOf(d,'tt'),10000],['上個月觀看',null,1e5]]),
