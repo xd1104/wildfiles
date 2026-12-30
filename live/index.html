@@ -1077,7 +1077,7 @@ body.focus .toast{bottom:calc(88px + var(--sab))}
     var n2=function(n){return n>0&&n<10?n.toFixed(2):n<100?String(Math.round(n*10)/10):fmt(Math.round(n));};
     var nt=function(u){return rt?'NT$'+n2(u*rt):'US$'+n2(u);};
     var sd=function(x){return (+x.slice(5,7))+'/'+(+x.slice(8,10));};
-    var tot=sum(ms,'usd'),vw=sum(ms,'views'),hi=Math.max.apply(null,ms.map(function(x){return x.usd;}))||1;
+    var tot=sum(ms,'usd'),fi=ms.findIndex(function(x){return x.usd>0;}),vw=fi<0?0:sum(ms.slice(fi),'views'),hi=Math.max.apply(null,ms.map(function(x){return x.usd;}))||1;
     var h='<section class="card er mon"><div class="top"><div class="pt"><i style="background:var(--fb)"></i>臉書收益</div><span class="pill">'+(+mo.slice(5))+' 月</span></div>'+
       '<div class="big num">'+nt(tot)+'</div>'+(rt?'<div class="sub num">US$'+tot.toFixed(2)+'</div>':'')+
       '<div class="two"><div class="kpi"><div class="l">'+sd(last.d)+'</div><div class="v num">'+nt(last.usd)+'</div></div>'+
