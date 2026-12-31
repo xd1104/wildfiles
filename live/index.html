@@ -353,6 +353,7 @@ textarea.in:focus{outline:none;border-color:var(--acc)}
 .dhero .m{font-size:13px;color:var(--t2);margin-top:6px}
 .tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:16px}
 .tile{background:var(--s1);border-radius:12px;padding:12px 14px;min-width:0}
+.tile.wide{grid-column:1/-1}
 .tile .l{font-size:12px;color:var(--t2)}
 .tile .v{font-size:24px;font-weight:700;margin-top:2px;line-height:1.2;font-variant-numeric:tabular-nums}
 .tile .d{font-size:12px;color:var(--t2);margin-top:2px}
@@ -1030,7 +1031,8 @@ body.focus .toast{bottom:calc(88px + var(--sab))}
     var tl=function(l,v,d){return '<div class="tile"><div class="l">'+l+'</div><div class="v">'+v+'</div><div class="d">'+(d||'&nbsp;')+'</div></div>';};
     return (p.img?'<img class="pimg" src="'+esc(p.img)+'" alt="" referrerpolicy="no-referrer" onerror="this.remove()">':'')+'<div class="dhero"><h2>'+esc(p.title)+'</h2><div class="m">'+mdw(T(p.at))+hhmm(T(p.at))+' 發</div></div>'+
       '<div class="tiles">'+tl('觀看',ok?fmt(p.views):'—',d3!=null?'<span class="'+(d3>0?'up':'mute')+'">'+d3txt(d3)+'</span> 3 小時':'')+tl('看到的人',ok?fmt(p.reach):'—')+tl('點擊',ok?fmt(p.clicks):'—')+
-      tl('互動',fmt((p.likes||0)+(p.comments||0)+(p.shares||0)),'讚 '+fmt(p.likes)+'・留言 '+fmt(p.comments)+'・分享 '+fmt(p.shares))+'</div>'+
+      tl('互動',fmt((p.likes||0)+(p.comments||0)+(p.shares||0)),'讚 '+fmt(p.likes)+'・留言 '+fmt(p.comments)+'・分享 '+fmt(p.shares))+
+      '<div class="tile wide"><div class="l">新訂閱</div><div class="v">'+(p.follows==null?'—':(p.follows>0?'+':'')+fmt(p.follows))+'</div><div class="d">&nbsp;</div></div>'+'</div>'+
       (ch?sh('觀看')+ch:'')+(v0?sh('原影片')+'<div class="list">'+vrow(v0)+'</div>':'')+
       (n?'<div class="sh" id="s-cm"><h2>留言</h2><span class="c">'+n+'</span></div><div id="cmBox">'+comments(e)+'</div>':'');}
   function vidSec(eps){var fold=vFold(),r=vRange(),ls=eps.filter(function(e){return inRange(r,T(e.slot));}),po=hasPo(),pl=po?posts().filter(function(p){return inRange(r,T(p.at));}):[],kd=po&&lsGet(ck('wfl.vkind.'),'vid')==='post';
@@ -1272,6 +1274,10 @@ body.focus .toast{bottom:calc(88px + var(--sab))}
       return '<div class="cm"><div class="q"><i style="background:'+(PFN[c.p]||{c:'var(--t3)'}).c+'"></i><span>'+esc(c.text)+'</span><time>'+hmTxt(c.at)+'</time></div>'+
         (r&&r.s==='sent'?sub(r.text,true):'')+(kids[c.id]||[]).map(function(k){return sub(k.text,k.own);}).join('')+'</div>';}).join('')+'</div>'+
       (tops.length>shown.length?'<button class="cmmore" type="button" data-cmall="1">再看 '+(tops.length-shown.length)+' 則</button>':'');}
+  /* 12-31 Benson：這支片目前賺多少（臉書內容營利，stats.earn.by 用臉書影片 id 對） */
+  function earnTile(e){var E=(S.stats||{}).earn,f=(e.v||{}).fb;if(!E||!E.by||!f)return '';
+    var u=E.by[f.id],r=E.rate,n=u==null?null:(r?u*r:u);
+    return '<div class="tile wide"><div class="l">盈利</div><div class="v">'+(n==null?'—':(r?'NT$':'US$')+(n<100?n.toFixed(2):fmt(Math.round(n))))+'</div><div class="d">'+(n!=null&&r?'US$'+u.toFixed(2):'&nbsp;')+'</div></div>';}
   function detailBody(e){
     var E=e.E,y=e.v.yt||{},h3=hook3(e),slotT=T(e.slot),d3=d3of(e,'all'),young=slotT&&(Date.now()-slotT)<3*3600e3,w=E.watch,hb=E.hookYt&&E.hookYt.base!=null?E.hookYt.base:E.hook&&E.hook.base,bn=badNote(e);
     var avg=w&&w.v!=null?w.v:(y.avgPct!=null&&!e.bad.yt?y.avgPct:null),subs=y.subsGained!=null?y.subsGained:y.ytaSubs,sp=[],st=null;
@@ -1281,6 +1287,7 @@ body.focus .toast{bottom:calc(88px + var(--sab))}
       '<div class="tile"><div class="l">平均看</div><div class="v">'+(avg!=null?Math.round(avg)+'%':'—')+'</div><div class="d">YouTube</div></div>'+
       '<div class="tile"><div class="l">前 3 秒留下</div><div class="v">'+(h3!=null?(h3.approx?'約':'')+Math.round(h3.v)+'%':'—')+'</div><div class="d">'+(hb!=null?'平常 '+Math.round(hb)+'%':'&nbsp;')+'</div></div>'+
       '<div class="tile"><div class="l">新訂閱</div><div class="v">'+(st!=null?(st>0?'+':'')+fmt(st):'—')+'</div><div class="d">'+(sp.length?sp.join(' · '):'&nbsp;')+'</div></div></div>';
+    h=h.replace(/<\/div>$/,'')+earnTile(e)+'</div>';
     var pp=posts(e.id);if(pp.length)h+=sh('後續文章')+'<div class="list">'+pp.map(prow).join('')+'</div>';
     var rv=retView(e,epList(S.stats));if(rv)h+=sh('留存')+'<div class="card">'+rv+'</div>';
     var hk=hookBars(e);if(hk)h+=sh('前 3 秒')+'<div class="card">'+hk+'</div>';
