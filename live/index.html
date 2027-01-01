@@ -438,8 +438,21 @@ textarea.in:focus{outline:none;border-color:var(--acc)}
 .er .sub{font-size:13px;color:var(--t2);margin-top:3px}
 .er .two{display:grid;grid-template-columns:1fr 1fr;margin-top:14px;padding-top:14px;border-top:1px solid var(--line)}
 .er .bars{display:flex;align-items:flex-end;gap:3px;height:84px;margin-top:18px}
-.er .bars i{flex:1;background:var(--fb);border-radius:3px 3px 0 0;min-height:2px;opacity:.55}
-.er .bars i:last-child{opacity:1}
+.er .bars button{flex:1;min-width:0;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:stretch;padding:0;text-align:center;touch-action:manipulation}
+.er .bars i{display:block;flex:0 0 auto;background:var(--fb);border-radius:3px 3px 0 0;min-height:2px;opacity:.5}
+.er .bars button[aria-pressed="true"] i{opacity:1}
+.er .bars .lv i{background:repeating-linear-gradient(135deg,var(--fb) 0 3px,transparent 3px 7px)}
+.er .bars.few{gap:12px;height:128px;justify-content:center}.er .bars.few button{max-width:64px}
+.er .bars.few i{border-radius:5px 5px 0 0}
+.er .bars u,.er .bars s{text-decoration:none;font-size:12px;color:var(--t2);white-space:nowrap}.er .bars u{margin-bottom:4px}.er .bars s{margin-top:6px;color:var(--t3)}
+.er .bars button[aria-pressed="true"] u,.er .bars button[aria-pressed="true"] s{color:var(--t1);font-weight:600}
+.er h3{margin:0;font-size:15px;font-weight:600}.er h3+*{margin-top:0}.er .top+.ty{margin-top:14px}
+.er .goal{margin-top:14px}.er .goal .track{height:8px;border-radius:4px;margin:0}.er .goal .track i{background:var(--fb);border-radius:4px}
+.er .gl{display:flex;justify-content:space-between;font-size:13px;color:var(--t2);margin-top:6px}
+.er .day{display:flex;align-items:baseline;gap:10px;margin-top:10px;font-size:14px;color:var(--t2)}.er .day b{font-size:22px;color:var(--t1)}.er .day .r{margin-left:auto}
+.er .day em{font-style:normal;font-size:11px;color:var(--warn);margin-left:6px}
+.elst .vrow .t{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.elst .end .k{display:block;font-size:12px;color:var(--t2);font-weight:400;margin-top:2px;white-space:nowrap}
 .er .ax{display:flex;justify-content:space-between;font-size:11px;color:var(--t3);margin-top:6px}
 .er .ty{display:grid;grid-template-columns:36px 1fr 78px;gap:10px;align-items:center;font-size:14px}
 .er .ty+.ty{margin-top:12px}
@@ -823,7 +836,7 @@ body.focus .toast{bottom:calc(88px + var(--sab))}
     var h=S.chans.map(function(c){var n=todosOf(c.id).length,hold=(((S.all[c.id]||{}).work||{}).week||{}).hold,st=[hold?'暫停中':'',c.active===false?'籌備中':''].filter(Boolean).join('・');
       return '<button class="lrow" type="button" data-ch="'+esc(c.id)+'">'+avHTML(c)+'<div class="main"><div class="t">'+esc(c.name)+'</div>'+(st?'<div class="m">'+st+'</div>':'')+'</div>'+
         (n?'<span class="pill acc">'+n+' 件</span>':'')+(c.id===S.ch?'<svg class="sel" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>':'<span style="width:22px;flex:none"></span>')+'</button>';}).join('');
-    h+='<div class="sep"></div>'+pushRow()+'<div class="ver">版本 12-29</div>';
+    h+='<div class="sep"></div>'+pushRow()+'<div class="ver">版本 1-1</div>';
     bsheet(h,function(ev,close){var b=ev.target.closest('[data-ch]');if(b){close();if(S.all[b.dataset.ch])setCh(b.dataset.ch);}});}
 
   /* ── 手機提醒（10-05）：題目出來了、有片可以審時，電腦的 work.py 推 Web Push 過來 ──
@@ -1069,32 +1082,52 @@ body.focus .toast{bottom:calc(88px + var(--sab))}
   /* ── 盈利（12-22）：各平台營利門檻；門檻 2026-12-22 查官方頁。拿得到數字才畫進度條 ── */
   function folOf(d,k){var x=d.platforms[k],hl=(d.hist||[]).length?d.hist[d.hist.length-1]:null;
     if(x&&x.ok&&x.followers!=null)return x.followers;if(hl&&hl.f&&hl.f[k]!=null)return hl.f[k];return x&&x.followers!=null?x.followers:null;}
-  /* 12-30 Benson：臉書內容營利收益（stats.earn，live/fb_earn.py）；美元 × 當天匯率換台幣；最近一天＝臉書已結算的最後一天，不寫「昨天」 */
+  /* 1/1 Benson 改版（12-30 的舊版只看最新一個月，換月就看不到上個月）：累計＋滿 25 美元進度 → 每天（跨月、可點）→ 每月 → 來源 → 影片；金額一律美元 × 匯率 */
+  var ER_LINE=25;
   function earnView(d){
     var E=d.earn;if(!E||!(E.days||[]).length)return '';
-    var ds=E.days.slice(),rt=E.rate,k;
-    for(k=0;k<2&&ds.length>1&&!ds[ds.length-1].usd&&ds[ds.length-2].usd;k++)ds.pop();   /* 還沒算出來的那一兩天先不顯示 */
-    var last=ds[ds.length-1],mo=last.d.slice(0,7),ms=ds.filter(function(x){return x.d.slice(0,7)===mo;});
-    var sum=function(a,f){return a.reduce(function(n,x){return n+(x[f]||0);},0);};
+    var rt=E.rate,f=E.days.findIndex(function(x){return x.usd>0;});if(f<0)return '';
+    var ds=E.days.slice(f),got=new Date(E.at||Date.now()).getTime();
+    var sum=function(a,k){return a.reduce(function(n,x){return n+(x[k]||0);},0);};
     var n2=function(n){return n>0&&n<10?n.toFixed(2):n<100?String(Math.round(n*10)/10):fmt(Math.round(n));};
     var nt=function(u){return rt?'NT$'+n2(u*rt):'US$'+n2(u);};
+    var n0=function(u){var n=rt?u*rt:u;return n>=10?fmt(Math.round(n)):n2(n);};
     var sd=function(x){return (+x.slice(5,7))+'/'+(+x.slice(8,10));};
-    var tot=sum(ms,'usd'),fi=ms.findIndex(function(x){return x.usd>0;}),vw=fi<0?0:sum(ms.slice(fi),'views'),hi=Math.max.apply(null,ms.map(function(x){return x.usd;}))||1;
-    var h='<section class="card er mon"><div class="top"><div class="pt"><i style="background:var(--fb)"></i>臉書收益</div><span class="pill">'+(+mo.slice(5))+' 月</span></div>'+
-      '<div class="big num">'+nt(tot)+'</div>'+(rt?'<div class="sub num">US$'+tot.toFixed(2)+'</div>':'')+
-      '<div class="two"><div class="kpi"><div class="l">'+sd(last.d)+'</div><div class="v num">'+nt(last.usd)+'</div></div>'+
-      '<div class="kpi"><div class="l">每千次觀看</div><div class="v num">'+(vw&&tot?nt(tot/vw*1000):'—')+'</div></div></div>'+
-      '<div class="bars">'+ms.map(function(x){return '<i style="height:'+(x.usd/hi*100).toFixed(1)+'%"></i>';}).join('')+'</div>'+
-      '<div class="ax num"><span>'+sd(ms[0].d)+'</span>'+(ms.length>1?'<span>'+sd(last.d)+'</span>':'')+'</div></section>';
-    var ty=[['Reel','reel'],['照片','photo'],['文字','text'],['限動','story']].map(function(t){return [t[0],sum(ms,t[1])];}),th=Math.max.apply(null,ty.map(function(t){return t[1];}))||1;
-    h+='<section class="card er">'+ty.map(function(t){return '<div class="ty"><span>'+t[0]+'</span><div class="track"><i style="width:'+(t[1]/th*100).toFixed(1)+'%"></i></div><b class="num">'+nt(t[1])+'</b></div>';}).join('')+'</section>';
-    var KN={reel:'Reel',photo:'照片',text:'文字'},EL=epList(d);
-    if((E.top||[]).length)h+='<section class="card elst"><h3>賺最多</h3>'+E.top.slice(0,5).map(function(p){
-      var e=p.ep&&EL.filter(function(x){return x.id===p.ep;})[0],tag=e?'button':'div';
+    /* 臉書的一天在台灣隔天 16:00 結束；還沒結束的那天畫淡色、不算進平均 */
+    var live=function(x){return new Date(x.d+'T08:00:00Z').getTime()+DAY>got;};
+    var dn=ds.filter(function(x){return !live(x);}),w=dn.slice(-7),tot=E.total!=null?E.total:sum(ds,'usd'),vw=sum(w,'views');
+    var h='<section class="card er mon"><div class="top"><div class="pt"><i style="background:var(--fb)"></i>臉書累計收益</div></div>'+
+      '<div class="big num">'+nt(tot)+'</div>'+
+      '<div class="goal"><div class="track"><i style="width:'+Math.min(100,tot/ER_LINE*100).toFixed(1)+'%"></i></div><div class="gl num"><span>US$'+tot.toFixed(2)+'</span><span>'+(tot>=ER_LINE?'✓ 可收款':'可收款 US$'+ER_LINE)+'</span></div></div>'+
+      '<div class="two"><div class="kpi"><div class="l">平均每天</div><div class="v num">'+(w.length?nt(sum(w,'usd')/w.length):'—')+'</div></div>'+
+      '<div class="kpi"><div class="l">每千次觀看</div><div class="v num">'+(vw?nt(sum(w,'usd')/vw*1000):'—')+'</div></div></div></section>';
+    /* 每天：最近 30 天，點一根看那天 */
+    var bs=ds.slice(-30),hi=Math.max.apply(null,bs.map(function(x){return x.usd;}))||1,few=bs.length<=7;
+    var sel=bs.findIndex(function(x){return x.d===S.erDay;});if(sel<0){sel=bs.length-1;while(sel>0&&live(bs[sel]))sel--;}
+    var c=bs[sel];
+    h+='<section class="card er"><div class="top"><h3>每天</h3></div>'+
+      '<div class="day num"><span>'+sd(c.d)+(live(c)?'<em>結算中</em>':'')+'</span><b>'+nt(c.usd)+'</b><span class="r">'+bigN(c.views||0)+' 觀看</span></div>'+
+      '<div class="bars'+(few?' few':'')+'">'+bs.map(function(x,i){return '<button type="button" data-er="'+x.d+'" aria-pressed="'+(i===sel)+'" aria-label="'+sd(x.d)+' '+nt(x.usd)+'"'+(live(x)?' class="lv"':'')+'>'+(few?'<u class="num">'+n0(x.usd)+'</u>':'')+'<i style="height:'+Math.round(x.usd/hi*84)+'px"></i>'+(few?'<s class="num">'+sd(x.d)+'</s>':'')+'</button>';}).join('')+'</div>'+
+      (few?'':'<div class="ax num"><span>'+sd(bs[0].d)+'</span><span>'+sd(bs[bs.length-1].d)+'</span></div>')+'</section>';
+    /* 每月 */
+    var M=E.months||Object.values(ds.reduce(function(o,x){var k=x.d.slice(0,7);o[k]=o[k]||{m:k,usd:0};o[k].usd+=x.usd;return o;},{}));
+    M=M.filter(function(x){return x.usd>0;}).sort(function(p,q){return p.m<q.m?1:-1;}).slice(0,12);
+    var mh=Math.max.apply(null,M.map(function(x){return x.usd;}))||1,bar=function(l,u,t){return '<div class="ty"><span class="num">'+l+'</span><div class="track"><i style="width:'+(u/t*100).toFixed(1)+'%"></i></div><b class="num">'+nt(u)+'</b></div>';};
+    h+='<section class="card er"><div class="top"><h3>每月</h3></div>'+M.map(function(x){return bar((+x.m.slice(5))+' 月',x.usd,mh);}).join('')+'</section>';
+    var ty=[['Reel','reel'],['照片','photo'],['文字','text'],['限動','story']].map(function(t){return [t[0],sum(ds,t[1])];}),th=Math.max.apply(null,ty.map(function(t){return t[1];}))||1;
+    h+='<section class="card er"><div class="top"><h3>來源</h3></div>'+ty.map(function(t){return bar(t[0],t[1],th);}).join('')+'</section>';
+    /* 影片 */
+    var KN={reel:'Reel',photo:'照片',text:'文字'},EL=epList(d),d0=new Date(ds[0].d+'T08:00:00Z').getTime();
+    if((E.top||[]).length)h+='<section class="card elst"><h3>賺最多</h3>'+E.top.slice(0,10).map(function(p){
+      var e=p.ep&&EL.filter(function(x){return x.id===p.ep;})[0],tag=e?'button':'div',nw=p.views>=1000&&T(p.at)>=d0;   /* 開通前就發的片，舊觀看沒算錢 ⇒ 不寫每千次 */
       return '<'+tag+' class="vrow"'+(e?' type="button" data-ep="'+esc(e.id)+'"':'')+'>'+(e?thumb(S.ch,e.no,(e.v.yt||{}).id):'<span class="thumb">'+(p.img?'<img src="'+esc(p.img)+'" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">':'')+'</span>')+
-        '<span class="main"><span class="t">'+esc(cleanTitle(e?e.title:p.title))+'</span><span class="dt"><span class="tg">'+(KN[p.kind]||'文字')+'</span>'+mdT(T(p.at))+(p.views?'　'+bigN(p.views)+' 觀看':'')+'</span></span>'+
-        '<span class="end"><b>'+nt(p.usd)+'</b></span></'+tag+'>';}).join('')+'</section>';
+        '<span class="main"><span class="t">'+esc(cleanTitle(e?e.title:p.title))+'</span><span class="dt">'+(p.kind!=='reel'?'<span class="tg">'+(KN[p.kind]||'文字')+'</span>':'')+mdT(T(p.at))+(p.views?'　'+bigN(p.views)+' 觀看':'')+'</span></span>'+
+        '<span class="end"><b>'+nt(p.usd)+'</b>'+(nw?'<span class="k num">千次 '+nt(p.usd/p.views*1000)+'</span>':'')+'</span></'+tag+'>';}).join('')+'</section>';
     return h;}
+  function monSeg(d){if(!earnView(d))return null;var k=lsGet('wfl.mon','earn');return k==='gate'?'gate':'earn';}
+  document.addEventListener('click',function(e){var t=e.target,b;if(!t.closest||!t.closest('#app'))return;
+    if((b=t.closest('[data-mon]'))){lsSet('wfl.mon',b.dataset.mon);render();return;}
+    if((b=t.closest('[data-er]'))){S.erDay=b.dataset.er;render();}});
   function moneyView(){
     var d=S.stats;if(!d)return '<div class="empty">'+IC.inbox+esc(chan().name)+' 還沒有數據</div>';
     var y=d.platforms.yt||{},ys=folOf(d,'yt'),ev=y.engagedViews90d,t90=Date.now()-90*864e5;
@@ -1110,7 +1143,10 @@ body.focus .toast{bottom:calc(88px + var(--sab))}
         todo.map(rq).join('')+(done.length?'<div class="dn">'+done.map(function(r){return '<span>✓ '+esc(r[0])+' '+W(r[1])+'</span>';}).join('')+'</div>':'')+'</div>';};
     var PN={yt:'YouTube',fb:'Facebook',ig:'Instagram',tt:'TikTok'};
     var plat=function(k,plans){var P=PFN[k];return '<section class="card mon"><div class="pt"><i style="background:'+P.c+'"></i>'+PN[k]+'</div>'+plans.join('')+'</section>';};
-    var h='<div class="mt8"></div>'+earnView(d)+
+    var ms=monSeg(d),h='';
+    if(ms)h='<div class="seg" role="group" aria-label="盈利">'+[['earn','收益'],['gate','平台門檻']].map(function(x){return '<button type="button" data-mon="'+x[0]+'" aria-pressed="'+(ms===x[0])+'">'+x[1]+'</button>';}).join('')+'</div>';
+    h+='<div class="mt8"></div>';if(ms==='earn')return h+earnView(d);
+    h+=''+
       plat('yt',[plan('粉絲贊助',null,[['訂閱',ys,500],['90 天有效觀看',ev,3e6],['90 天影片',n90,3]]),
                  plan('廣告分潤',null,[['訂閱',ys,1000],['90 天有效觀看',ev,1e7,'2/1 起 2,000 萬']])])+
       plat('fb',[(d.earn?plan('內容營利',['已開通','ok'],[]):plan('內容營利',['邀請制',''],[['追蹤',folOf(d,'fb'),10000]])),
