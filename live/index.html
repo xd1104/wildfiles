@@ -1519,8 +1519,9 @@ body.focus .toast{bottom:calc(88px + var(--sab))}
     eps.forEach(function(e){es[e]=effStatus(e,V[e]);});
     var prog=eps.filter(function(e){return ['revise','approved','producing','scriptRevise'].indexOf(es[e])>=0||(es[e]==='scriptReview'&&!V[e].script);});
     var ap={};eps.forEach(function(e){if(es[e]==='scheduled')ap[e]=allPub(V[e]);});   /* 12-08：已排程但平台全發了＝算已發布 */
-    var sch=eps.filter(function(e){return es[e]==='scheduled'&&!ap[e];});
-    var pub=eps.filter(function(e){return es[e]==='published'||es[e]==='skipped'||ap[e];}).reverse();
+    var bySlot=function(a,b){return (+T(V[a].slot)||0)-(+T(V[b].slot)||0)||(V[a].no||0)-(V[b].no||0);};   /* 2027-01-01 Benson：照發片日期排，不照編號 */
+    var sch=eps.filter(function(e){return es[e]==='scheduled'&&!ap[e];}).sort(bySlot);
+    var pub=eps.filter(function(e){return es[e]==='published'||es[e]==='skipped'||ap[e];}).sort(bySlot).reverse();
     var h=strips(),td=todosOf(S.ch);
     if(td.length)h+=sh('等你處理',td.length)+'<div class="list">'+td.map(function(t){return todoRow(t,false);}).join('')+'</div>';
     var hold=S.work&&S.work.week&&S.work.week.hold;
