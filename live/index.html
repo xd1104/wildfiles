@@ -381,6 +381,7 @@ textarea.in:focus{outline:none;border-color:var(--acc)}
 .cmp .n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
 .cmp .n b{display:block;font-size:16px;font-weight:700}
 .cmp .n small{font-size:11px;color:var(--t3)} .cmp .n small.up{color:var(--up)}
+.cmp .spk{display:block;width:72px;height:20px;margin-top:4px} .cct{font-size:13px;color:var(--t2);margin-bottom:8px}
 .cmp .off{color:var(--t3)}
 .cmp .sum .n b{font-size:15px}
 .pgrid{display:grid;gap:6px}
@@ -1049,13 +1050,16 @@ body.focus .toast{bottom:calc(88px + var(--sab))}
     '<span class="main"><span class="t">'+esc(p.title)+'</span><span class="dt">'+(Date.now()-T(p.at)<DAY?'<span class="new">新</span>':'')+mdw(T(p.at))+'</span>'+
     '<span class="m"><span class="u">讚 '+fmt(p.likes)+'</span><span class="u">留言 '+fmt(p.comments)+'</span><span class="u">分享 '+fmt(p.shares)+'</span></span></span>'+
     '<span class="end"><b>'+(p.views?fmt(p.views):'—')+'</b>'+(d3!=null?'<small class="'+(d3>0?'up':'mute')+'">'+d3txt(d3)+'</small>':'')+'</span></button>';}
-  function poChart(p){var o=poPts(p),t0=T(p.at);if(o.length<2)return '';o=[{t:t0,v:0}].concat(o);
-    var t1=o[o.length-1].t,hi=o[o.length-1].v,dy=t1-t0>2*DAY,un=dy?DAY:3600e3,n=(t1-t0)/un,st=Math.max(1,Math.ceil(n/5)),g='',x,i;
+  function poChart(p){var g=growSvg(poPts(p),T(p.at),'var(--fb)','發文後的觀看');return g?'<div class="card">'+g+'</div>':'';}
+  /* 從發出去到現在的累積觀看曲線（影片、文章共用）；1/2 Benson：影片頁的成長曲線要留著 */
+  function growSvg(o,t0,color,label){if(o.length<2||!(o[o.length-1].v>0))return '';o=[{t:t0,v:0}].concat(o);
+    var t1=o[o.length-1].t,hi=Math.max.apply(null,o.map(function(q){return q.v;})),dy=t1-t0>2*DAY,un=dy?DAY:3600e3,n=(t1-t0)/un,st=Math.max(1,Math.ceil(n/5)),g='',x,i;
     var X=function(t){return 38+(t-t0)/(t1-t0)*292;},Y=function(v){return 10+(1-v/hi)*88;};
     for(i=0;i<=n;i+=st){x=X(t0+i*un);if(x>318)break;g+='<text x="'+x.toFixed(1)+'" y="114" text-anchor="middle" font-size="10" fill="#717171">'+i+(dy?' 天':' 時')+'</text>';}
     var ln=o.map(function(q,j){return (j?'L':'M')+X(q.t).toFixed(1)+' '+Y(q.v).toFixed(1);}).join('');
-    return '<div class="card"><svg class="pcv" viewBox="0 0 340 120" role="img" aria-label="發文後的觀看"><line x1="38" x2="330" y1="98" y2="98" stroke="rgba(255,255,255,.12)"/><text x="32" y="16" text-anchor="end" font-size="10" fill="#717171">'+bigN(hi)+'</text><text x="32" y="98" text-anchor="end" font-size="10" fill="#717171">0</text>'+g+
-      '<path d="'+ln+'L330 98L38 98Z" fill="var(--fb)" fill-opacity=".14"/><path d="'+ln+'" fill="none" stroke="var(--fb)" stroke-width="2.4" stroke-linejoin="round"/></svg></div>';}
+    return '<svg class="pcv" viewBox="0 0 340 120" role="img" aria-label="'+esc(label)+'"><line x1="38" x2="330" y1="98" y2="98" stroke="rgba(255,255,255,.12)"/><text x="32" y="16" text-anchor="end" font-size="10" fill="#717171">'+bigN(hi)+'</text><text x="32" y="98" text-anchor="end" font-size="10" fill="#717171">0</text>'+g+
+      '<path d="'+ln+'L330 98L38 98Z" fill="'+color+'" fill-opacity=".14"/><path d="'+ln+'" fill="none" stroke="'+color+'" stroke-width="2.4" stroke-linejoin="round"/></svg>';}
+  function epPts(ep,k,t0){var o=[];((S.stats&&S.stats.hist)||[]).forEach(function(x){var t=T(x.at),v=x.e&&x.e[ep]&&x.e[ep][k];if(v!=null&&!(t0&&t<t0))o.push({t:t,v:v});});return o;}
   function postBody(e){var p=e.po,d3=poD3(p),ok=!!p.views,v0=epList(S.stats).filter(function(x){return x.id===p.ep;})[0],ch=poChart(p),n=cmCount(e);
     var tl=function(l,v,d){return '<div class="tile"><div class="l">'+l+'</div><div class="v">'+v+'</div><div class="d">'+(d||'&nbsp;')+'</div></div>';};
     return (p.img?'<img class="pimg" src="'+esc(p.img)+'" alt="" referrerpolicy="no-referrer" onerror="this.remove()">':'')+'<div class="dhero"><h2>'+esc(p.title)+'</h2><div class="m">'+mdw(T(p.at))+hhmm(T(p.at))+' 發</div></div>'+
@@ -1290,7 +1294,7 @@ body.focus .toast{bottom:calc(88px + var(--sab))}
     var med=function(k,f){var x=(M[k]||{})[f];return x?x.med:null;};
     return '<div class="card cmp"><div class="r hd"><span></span><span>觀看</span><span>平均看</span><span>前 3 秒</span></div>'+plats().map(function(k){
       var x=e.v[k],bad=e.bad[k],man=pb[k]&&pb[k].s==='published'&&pb[k].how==='manual',E=e.E,y=e.v.yt||{},sb=y.subsGained!=null?y.subsGained:y.ytaSubs;
-      var nm='<div class="p"><i style="background:'+PFN[k].c+'"></i><span>'+(k==='fb'?'臉書':PFN[k].n)+(bad?'<small class="warnt">流程出錯</small>':man?'<small>手動發</small>':'')+(k==='yt'&&sb>0?'<small>訂閱 +'+fmt(sb)+'</small>':'')+'</span></div>';
+      var nm='<div class="p"><i style="background:'+PFN[k].c+'"></i><span>'+(k==='fb'?'臉書':PFN[k].n)+(bad?'<small class="warnt">流程出錯</small>':man?'<small>手動發</small>':'')+(k==='yt'&&sb>0?'<small>訂閱 +'+fmt(sb)+'</small>':'')+(x&&!bad?spark((S.stats&&S.stats.hist)||[],e.id,k,T(e.slot),PFN[k].c).svg:'')+'</span></div>';
       if(!x)return '<div class="r off">'+nm+'<div class="n"><b>—</b><small>&nbsp;</small></div>'+cell(null)+cell(null)+'</div>';
       var d=d3one(e,k),av=bad?null:k==='yt'?(E.watch&&E.watch.v!=null?E.watch.v:y.avgPct):x.avgPct,
         hk=bad?null:k==='yt'?(E.hookYt&&E.hookYt.v!=null?E.hookYt.v:y.ytaEngagedPct):k==='ig'?(E.hookIg||{}).v:null;
@@ -1327,7 +1331,8 @@ body.focus .toast{bottom:calc(88px + var(--sab))}
       tl('新粉絲',f.followsGained!=null?(f.followsGained>0?'+':'')+fmt(f.followsGained):'—')+
       tl('平均看',pct(av),usual(av,medOf(all.map(fbAvg))))+
       tl('第 5 秒留下',pct(s5),usual(s5,medOf(all.map(fb5))))+earnTile(e)+'</div>';
-    var rv=retView(e,epList(S.stats));if(rv)h+='<div class="card mt8">'+rv+'</div>';
+    var gw=e.bad.fb||!slotT?'':growSvg(epPts(e.id,'fb',slotT),slotT,'var(--fb)','臉書觀看成長');if(gw)h+='<div class="card mt8"><div class="cct">觀看成長</div>'+gw+'</div>';
+    var rv=retView(e,epList(S.stats));if(rv)h+='<div class="card mt8"><div class="cct">留存</div>'+rv+'</div>';
     h+=sh('各平台')+grid(e)+trafficRow(e);
     var pp=posts(e.id);if(pp.length)h+=sh('後續文章')+'<div class="list">'+pp.map(prow).join('')+'</div>';
     var n=cmCount(e);if(n)h+='<div class="sh" id="s-cm"><h2>留言</h2><span class="c">'+n+'</span></div><div id="cmBox">'+comments(e)+'</div>';
