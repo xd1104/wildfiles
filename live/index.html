@@ -370,6 +370,19 @@ textarea.in:focus{outline:none;border-color:var(--acc)}
 .hbar .tr i{display:block;height:100%;border-radius:4px;background:var(--up)}
 .hbar .tr u{position:absolute;top:-4px;width:2px;height:16px;background:var(--t1);border-radius:1px}
 .hbar.off .l span:last-child{color:var(--t3);font-size:13px}
+.tiles.t0{margin-top:0}
+.cmp{padding:6px 14px}
+.cmp .r{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1.1fr) minmax(0,1fr) minmax(0,1fr);gap:6px;align-items:center;padding:10px 0}
+.cmp .r+.r{border-top:1px solid var(--line)}
+.cmp .hd{font-size:12px;color:var(--t2);padding:6px 0;text-align:right}
+.cmp .p{display:flex;align-items:center;gap:7px;font-size:14px;min-width:0}
+.cmp .p i{width:8px;height:8px;border-radius:50%;flex:none}
+.cmp .p small{display:block;font-size:11px;color:var(--t3)} .cmp .p small.warnt{color:var(--warn)}
+.cmp .n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.cmp .n b{display:block;font-size:16px;font-weight:700}
+.cmp .n small{font-size:11px;color:var(--t3)} .cmp .n small.up{color:var(--up)}
+.cmp .off{color:var(--t3)}
+.cmp .sum .n b{font-size:15px}
 .pgrid{display:grid;gap:6px}
 .pcell{background:var(--s1);border-radius:8px;padding:10px 8px;min-width:0;display:flex;flex-direction:column}
 .pcell .pn{display:flex;align-items:center;gap:5px;font-size:12px;color:var(--t2);white-space:nowrap;overflow:hidden}
@@ -556,7 +569,7 @@ body.focus .toast{bottom:calc(88px + var(--sab))}
   var RAW = function (p, ref) { return 'https://raw.githubusercontent.com/' + REPO + '/' + ref + '/' + p; };
   var LS = 'wfl.key.v1', LS_SHARED = 'tlmon.key.v1', LS_TAB = 'wfl.tab', LS_PEND = 'wfl.pending', LS_PICK = 'wfl.picks.';
   var MAGIC = new TextEncoder().encode('tlmon1');
-  var PF = [{k:'yt',n:'YouTube',c:'var(--yt)'},{k:'tt',n:'TikTok',c:'var(--tt)'},{k:'ig',n:'Instagram',c:'var(--ig)'},{k:'fb',n:'Facebook',c:'var(--fb)'}];
+  var PF = [{k:'fb',n:'Facebook',c:'var(--fb)'},{k:'ig',n:'Instagram',c:'var(--ig)'},{k:'yt',n:'YouTube',c:'var(--yt)'},{k:'tt',n:'TikTok',c:'var(--tt)'}];   /* 1/2 Benson：主力是臉書，臉書排第一 */
   /* 10-08c：顯示用的平台（含計謀的 Threads）；PF 只放有數據 API 的四個 */
   var PFN={yt:{n:'YouTube',s:'YT',c:'var(--yt)'},tt:{n:'TikTok',s:'TT',c:'var(--tt)'},ig:{n:'IG',s:'IG',c:'var(--ig)'},fb:{n:'FB',s:'FB',c:'var(--fb)'},th:{n:'Threads',s:'Threads',c:'var(--th)'}};
   var $ = function (id) { return document.getElementById(id); };
@@ -611,7 +624,7 @@ body.focus .toast{bottom:calc(88px + var(--sab))}
   function useCh(){var a=S.all[S.ch]||{};S.stats=a.stats||null;S.statsT=a.statsT||0;S.work=a.work||{videos:{}};}
   function chan(id){id=id||S.ch;return S.chans.filter(function(c){return c.id===id;})[0]||{id:id,name:id};}
   /* 這個頻道發哪些平台（channels.json；計謀研究所多 Threads） */
-  function plats(id){var c=chan(id);return c.plats&&c.plats.length?c.plats:['yt','tt','ig','fb'].concat(c.threads?['th']:[]);}
+  function plats(id){var c=chan(id);var P=c.plats&&c.plats.length?c.plats:['yt','tt','ig','fb'].concat(c.threads?['th']:[]),O=['fb','ig','yt','tt','th'];return P.slice().sort(function(a,b){return O.indexOf(a)-O.indexOf(b);});}
   function setCh(id){if(!S.all[id]||id===S.ch)return;S.ch=id;S.focus=null;lsSet(LS_CH,id);useCh();render();$('scroller').scrollTop=0;}
   /* 各頻道的 localStorage key：荒野檔案沿用舊 key（手機上已存的挑題草稿不會不見） */
   function ck(k){return S.ch===DEF?k:k+S.ch+':';}
@@ -1063,7 +1076,7 @@ body.focus .toast{bottom:calc(88px + var(--sab))}
     if(t.closest('#vTog')){lsSet(ck('wfl.vfold.'),!vFold());render();return;}
     if((b=t.closest('[data-kd]'))){lsSet(ck('wfl.vkind.'),b.dataset.kd);if(vFold())lsSet(ck('wfl.vfold.'),false);render();return;}
     if((b=t.closest('[data-dh]'))){if(+b.dataset.dh!==dh()){lsSet('wfl.dh',+b.dataset.dh);render();}return;}
-    if((b=t.closest('[data-p3]'))){if(b.dataset.p3!==p3()){lsSet('wfl.p3',b.dataset.p3);render();}return;}
+    if((b=t.closest('[data-p3]'))){if(b.dataset.p3!==p3()){lsSet('wfl.plat',b.dataset.p3);render();}return;}
     if((b=t.closest('[data-vr]'))){var r=vRange(),k=b.dataset.vr;if(k===r.k)return;r.k=k;
       if(k==='cus'&&!r.a&&!r.b){var td=dayNo(Date.now());r.a=ymd(td-6);r.b=ymd(td);}
       lsSet(ck('wfl.vrange.'),r);render();}});
@@ -1170,7 +1183,7 @@ body.focus .toast{bottom:calc(88px + var(--sab))}
   function dhNew(t,t0){return t0&&t-t0<dh()*3600e3+6e5;}
   function dhBar(){return '<div class="lhd"><span>新增觀看</span>'+[1,3].map(function(n){return '<button type="button" data-dh="'+n+'" aria-pressed="'+(dh()===n)+'">'+n+' 小時</button>';}).join('')+'</div>';}
   function segPF(){var ps=plats(),P=(S.stats&&S.stats.platforms)||{};return PF.filter(function(p){return ps.indexOf(p.k)>=0&&!(P[p.k]||{}).pending;});}
-  function p3(){var k=lsGet('wfl.p3','all');return segPF().some(function(p){return p.k===k;})?k:'all';}
+  function p3(){var k=lsGet('wfl.plat','fb');return segPF().some(function(p){return p.k===k;})?k:'all';}
   function d3one(e,k){if(e.bad[k])return null;var H=(S.stats&&S.stats.hist)||[],slotT=T(e.slot),last=null,lt=0;
     for(var i=H.length-1;i>=0;i--){var t=new Date(H[i].at).getTime(),x=H[i].e&&H[i].e[e.id],v=x?x[k]:null;
       if(slotT&&t<slotT)break;if(v==null)continue;
@@ -1178,15 +1191,15 @@ body.focus .toast{bottom:calc(88px + var(--sab))}
     return last!=null&&dhNew(lt,slotT)?last:null;}
   function d3of(e,k){if(k!=='all')return d3one(e,k);var s=null;PF.forEach(function(p){var v=d3one(e,p.k);if(v!=null)s=(s||0)+v;});return s;}
   function d3txt(n){return (n>0?'+':n<0?'-':'')+(Math.abs(n)>=1e5?pfN(Math.abs(n)):fmt(Math.abs(n)));}
-  function segBar(){var k=p3();return '<div class="seg" role="group" aria-label="看哪個平台">'+[{k:'all'}].concat(segPF()).map(function(p){
+  function segBar(){var k=p3();return '<div class="seg" role="group" aria-label="看哪個平台">'+segPF().concat([{k:'all'}]).map(function(p){
     return '<button type="button" data-p3="'+p.k+'" aria-pressed="'+(k===p.k)+'"'+(p.c?' aria-label="'+p.n+'"':'')+'>'+(p.c?'<i style="background:'+p.c+'"></i>'+PFN[p.k].s:'全部')+'</button>';}).join('')+'</div>';}
   function vrow(e){
-    var E=e.E,w=E.watch,pk=p3(),d3=d3of(e,pk),h3=hook3(e),one=pk!=='all'?(e.v[pk]||{}):null,isNew=(Date.now()-new Date(e.slot).getTime())/3600e3<24;
-    var m='<span class="u">平均看 '+(w&&w.v!=null?Math.round(w.v)+'%':'—')+'</span><span class="u">前3秒 '+(h3!=null?(h3.approx?'約':'')+Math.round(h3.v)+'%':'—')+'</span>';
+    var E=e.E,w=E.watch,pk=p3(),d3=d3of(e,pk),f5=fb5(e),fa=fbAvg(e),one=pk!=='all'?(e.v[pk]||{}):null,isNew=(Date.now()-new Date(e.slot).getTime())/3600e3<24;
+    var m=fa==null&&f5==null?'':'<span class="u">FB 平均看 '+pct(fa)+'</span><span class="u">第 5 秒 '+pct(f5)+'</span>';
     var tv=e.total;
-    /* 單一平台：只寫那個平台自己的數字，沒有的（TikTok 看完、前 3 秒）不寫；FB 的前 3 秒幾乎都 100%、沒參考價值也不寫 */
+    /* 單一平台：只寫那個平台自己的數字，沒有的不寫；FB 的前 3 秒幾乎都 98%、看不出好壞 ⇒ 寫第 5 秒 */
     if(one){var hk=pk==='yt'?(E.hookYt||{}).v:pk==='ig'?(E.hookIg||{}).v:null,bw=e.bad[pk],q=[];
-      if(!bw&&one.avgPct!=null)q.push('<span class="u">平均看 '+Math.round(one.avgPct)+'%</span>');if(!bw&&hk!=null)q.push('<span class="u">前3秒 '+Math.round(hk)+'%</span>');
+      if(!bw&&one.avgPct!=null)q.push('<span class="u">平均看 '+Math.round(one.avgPct)+'%</span>');if(!bw&&hk!=null)q.push('<span class="u">前 3 秒 '+Math.round(hk)+'%</span>');if(pk==='fb'&&f5!=null)q.push('<span class="u">第 5 秒 '+pct(f5)+'</span>');
       m=bw?'<span class="u">流程出錯</span>':q.join('');tv=pk==='yt'?e.views:one.views;}
     /* 12-09：固定 YT／TT／IG／FB 四欄（沒有的平台寫「—」、位置不變）；≥1 萬寫「1.2萬」，放不下由 fitPf() 整排縮字級 */
     var pf=PF.map(function(p){var k=p.k,x=k==='yt'?e.views:(e.v[k]?e.v[k].views:null),P=PFN[k],s=pfN(x);
@@ -1264,31 +1277,25 @@ body.focus .toast{bottom:calc(88px + var(--sab))}
     var segs=top.map(function(k2,i){return {n:TRAFFIC[k2]||k2,p:tr[k2]/tot*100,c:C[i]};});if(rest)segs.push({n:'其他',p:rest/tot*100,c:C[2]});
     return '<div class="card mt8"><div style="font-size:13px;color:var(--t2)">YouTube 觀看來源</div><div class="stack">'+segs.map(function(s){return '<i style="width:'+s.p.toFixed(1)+'%;background:'+s.c+'"></i>';}).join('')+'</div>'+
       '<div class="legend">'+segs.map(function(s){return '<span><i style="background:'+s.c+'"></i>'+esc(s.n)+' '+Math.round(s.p)+'%</span>';}).join('')+'</div></div>';}
-  function hook3(e){var E=e.E,ya=e.v.yt||{},hy=E.hookYt,a=[],ap=false;
-    if((!hy||hy.v==null)&&ya.ytaEngagedPct!=null){hy={v:ya.ytaEngagedPct};ap=true;}
-    if(hy&&hy.v!=null&&!e.bad.yt)a.push(hy.v);if(E.hookIg&&E.hookIg.v!=null&&!e.bad.ig)a.push(E.hookIg.v);
-    return a.length?{v:a.reduce(function(x,y){return x+y;},0)/a.length,approx:ap&&a.length===1}:null;}
-  /* 前 3 秒：YouTube、IG 各一條（綠條＋白色「平常」刻度）；沒資料的那條不畫，流程出錯的標「不算」 */
-  function hookBars(e){
-    var E=e.E,studio=epList(S.stats).some(function(o){return o.v.yt&&o.v.yt.stayedPct!=null;});
-    var ya=e.v.yt||{},hy=E.hookYt;if((!hy||hy.v==null)&&!studio&&ya.ytaEngagedPct!=null)hy={v:ya.ytaEngagedPct,approx:1};
-    function bar(name,o,bad){if(bad)return '<div class="hbar off"><div class="l"><span>'+name+'</span><span>流程出錯，不算</span></div></div>';
-      if(!o||o.v==null)return '';var v=Math.max(0,Math.min(100,o.v));
-      return '<div class="hbar"><div class="l"><span>'+name+'</span><span><b class="num">'+(o.approx?'約 ':'')+Math.round(o.v)+'%</b>'+(o.base!=null?'<span class="mute">・平常 '+Math.round(o.base)+'%</span>':'')+'</span></div><div class="tr"><i style="width:'+v+'%"></i>'+(o.base!=null?'<u style="left:calc('+Math.max(0,Math.min(100,o.base))+'% - 1px)"></u>':'')+'</div></div>';}
-    return bar('YouTube',hy,e.bad.yt&&hy&&hy.v!=null)+bar('Instagram',E.hookIg,e.bad.ig&&E.hookIg&&E.hookIg.v!=null);}
+  /* 1/2 Benson：臉書為主。平均看＝臉書 avgPct；第 5 秒留下＝臉書留存曲線第 5 秒 */
+  function pct(v){return v==null?'—':Math.round(v)+'%';}
+  function fbAvg(e){var x=e.v.fb||{};return e.bad.fb||x.avgPct==null?null:x.avgPct;}
+  function fb5(e){var p=fbPts(e);return p&&p[p.length-1][0]>=5?Math.min(100,ptsAt(p,5)):null;}
+  function medOf(a){a=a.filter(function(x){return x!=null;}).sort(function(x,y){return x-y;});var m=a.length>>1;return a.length<3?null:a.length%2?a[m]:(a[m-1]+a[m])/2;}
+  function usual(v,b){return b==null?'&nbsp;':'平常 '+Math.round(b)+'%'+arrow({v:v,base:b});}
   function badNote(e){var b=plats().filter(function(k){return e.bad[k]&&e.v[k];}).map(function(k){return PFN[k].s;});return b.length?'不含 '+b.join('、')+'（流程出錯）':'';}
-  /* 各平台格（計謀 5 格含 Threads）：觀看、看完 %、小曲線、近 3 小時；手動發的平台寫「手動發」 */
-  function grid(e){var hist=(S.stats&&S.stats.hist)||[],slotT=new Date(e.slot).getTime(),P=plats(),five=P.length>4;
-    var wv=((S.work&&S.work.videos)||{})[e.id],pb=wv?pubOf(wv,e.id):{};
-    var man=function(k){return pb[k]&&pb[k].s==='published'&&pb[k].how==='manual'?'<div class="manl">手動發</div>':'';};
-    return '<div class="pgrid'+(five?' g5':'')+'" style="grid-template-columns:repeat('+P.length+',minmax(0,1fr))">'+P.map(function(k){var x=e.v[k],bad=e.bad[k],c=PFN[k].c,nm=PFN[k].s;
-      var pn='<div class="pn"><i style="background:'+c+'"></i>'+nm+'</div>';
-      if(!x)return '<div class="pcell off">'+pn+'<div class="pv">—</div><div class="ps">'+(k==='th'?'沒數據':'沒有這支')+'</div>'+man(k)+'</div>';
-      if(bad)return '<div class="pcell badc">'+pn+'<div class="pv">'+fmt(k==='yt'?e.views:x.views)+'</div><div class="warnt">流程出錯</div>'+man(k)+'</div>';
-      var s=k==='tt'?'平均看<br>—':x.avgPct!=null?'平均看<br>'+x.avgPct+'%':'&nbsp;';
-      var sp=spark(hist,e.id,k,slotT,c);
-      return '<div class="pcell">'+pn+'<div class="pv">'+fmt(k==='yt'?e.views:x.views)+'</div><div class="ps">'+s+'</div>'+(sp.svg||'<svg viewBox="0 0 100 24"></svg>')+
-        '<div class="g '+(sp.d3>0?'up':'mute')+'">'+(sp.d3==null?'&nbsp;':'+'+fmt(sp.d3))+'</div>'+man(k)+'</div>';}).join('')+'</div>';}
+  /* 各平台比較：一個平台一列，觀看＋新增、平均看、前 3 秒（下面小字＝這個平台的平常）；臉書的前 3 秒算法不同、每支都約 98%，不放進來比 */
+  function grid(e){var M=(S.stats&&S.stats.medians)||{},wv=((S.work&&S.work.videos)||{})[e.id],pb=wv?pubOf(wv,e.id):{};
+    var cell=function(v,b){return '<div class="n"><b>'+pct(v)+'</b><small>'+(v!=null&&b!=null?'平常 '+Math.round(b)+'%':'&nbsp;')+'</small></div>';};
+    var med=function(k,f){var x=(M[k]||{})[f];return x?x.med:null;};
+    return '<div class="card cmp"><div class="r hd"><span></span><span>觀看</span><span>平均看</span><span>前 3 秒</span></div>'+plats().map(function(k){
+      var x=e.v[k],bad=e.bad[k],man=pb[k]&&pb[k].s==='published'&&pb[k].how==='manual',E=e.E,y=e.v.yt||{},sb=y.subsGained!=null?y.subsGained:y.ytaSubs;
+      var nm='<div class="p"><i style="background:'+PFN[k].c+'"></i><span>'+(k==='fb'?'臉書':PFN[k].n)+(bad?'<small class="warnt">流程出錯</small>':man?'<small>手動發</small>':'')+(k==='yt'&&sb>0?'<small>訂閱 +'+fmt(sb)+'</small>':'')+'</span></div>';
+      if(!x)return '<div class="r off">'+nm+'<div class="n"><b>—</b><small>&nbsp;</small></div>'+cell(null)+cell(null)+'</div>';
+      var d=d3one(e,k),av=bad?null:k==='yt'?(E.watch&&E.watch.v!=null?E.watch.v:y.avgPct):x.avgPct,
+        hk=bad?null:k==='yt'?(E.hookYt&&E.hookYt.v!=null?E.hookYt.v:y.ytaEngagedPct):k==='ig'?(E.hookIg||{}).v:null;
+      return '<div class="r">'+nm+'<div class="n"><b>'+fmt(k==='yt'?e.views:x.views)+'</b><small class="'+(d>0?'up':'mute')+'">'+(d==null?'&nbsp;':d3txt(d))+'</small></div>'+cell(av,med(k,'watchPct'))+cell(hk,med(k,'hold3Pct'))+'</div>';}).join('')+
+      '<div class="r sum"><div class="p"><span>合計</span></div><div class="n"><b>'+fmt(e.total)+'</b></div><span></span><span></span></div></div>';}
   function comments(e){
     var all=[];['yt','ig','fb'].forEach(function(k){(e.cm[k]||[]).forEach(function(c){all.push(c);});});
     /* 10-25：從後台回的留言，重抓時會變成一則「頻道」留言 ⇒ 已經顯示在原留言下面的就不再列一次 */
@@ -1312,19 +1319,17 @@ body.focus .toast{bottom:calc(88px + var(--sab))}
     var u=E.by[f.id],r=E.rate,n=u==null?null:(r?u*r:u);
     return '<div class="tile wide"><div class="l">盈利</div><div class="v">'+(n==null?'—':(r?'NT$':'US$')+(n<100?n.toFixed(2):fmt(Math.round(n))))+'</div><div class="d">'+(n!=null&&r?'US$'+u.toFixed(2):'&nbsp;')+'</div></div>';}
   function detailBody(e){
-    var E=e.E,y=e.v.yt||{},h3=hook3(e),slotT=T(e.slot),d3=d3of(e,'all'),young=slotT&&(Date.now()-slotT)<dh()*3600e3,w=E.watch,hb=E.hookYt&&E.hookYt.base!=null?E.hookYt.base:E.hook&&E.hook.base,bn=badNote(e);
-    var avg=w&&w.v!=null?w.v:(y.avgPct!=null&&!e.bad.yt?y.avgPct:null),subs=y.subsGained!=null?y.subsGained:y.ytaSubs,sp=[],st=null;
-    [['yt',subs],['fb',(e.v.fb||{}).followsGained]].forEach(function(x){if(x[1]!=null){st=(st||0)+x[1];sp.push(PFN[x[0]].s+' '+(x[1]>0?'+':'')+fmt(x[1]));}});
+    var E=e.E,f=e.v.fb||{},all=epList(S.stats).filter(function(o){return o.id!==e.id;}),slotT=T(e.slot),d3=d3one(e,'fb'),av=fbAvg(e),s5=fb5(e);
+    var tl=function(l,v,d){return '<div class="tile"><div class="l">'+l+'</div><div class="v">'+v+'</div><div class="d">'+(d||'&nbsp;')+'</div></div>';};
     var h='<div class="dhero"><h2>'+esc(cleanTitle(e.title))+'</h2><div class="m">'+(slotT?mdw(slotT)+hhmm(slotT)+' 發':'')+(E.dur?'・'+Math.round(E.dur)+' 秒':'')+'</div></div>';
-    h+='<div class="tiles"><div class="tile"><div class="l">合計觀看</div><div class="v">'+fmt(e.total)+'</div><div class="d">'+(d3!=null?'<span class="'+(d3>0?'up':'mute')+'">'+d3txt(d3)+'</span> '+dh()+' 小時':(young&&e.total?'<span class="up">+'+fmt(e.total)+'</span> 發片後':''))+(bn?(d3!=null||(young&&e.total)?'・':'')+esc(bn):'')+'</div></div>'+
-      '<div class="tile"><div class="l">平均看</div><div class="v">'+(avg!=null?Math.round(avg)+'%':'—')+'</div><div class="d">YouTube</div></div>'+
-      '<div class="tile"><div class="l">前 3 秒留下</div><div class="v">'+(h3!=null?(h3.approx?'約':'')+Math.round(h3.v)+'%':'—')+'</div><div class="d">'+(hb!=null?'平常 '+Math.round(hb)+'%':'&nbsp;')+'</div></div>'+
-      '<div class="tile"><div class="l">新訂閱</div><div class="v">'+(st!=null?(st>0?'+':'')+fmt(st):'—')+'</div><div class="d">'+(sp.length?sp.join(' · '):'&nbsp;')+'</div></div></div>';
-    h=h.replace(/<\/div>$/,'')+earnTile(e)+'</div>';
-    var pp=posts(e.id);if(pp.length)h+=sh('後續文章')+'<div class="list">'+pp.map(prow).join('')+'</div>';
-    var rv=retView(e,epList(S.stats));if(rv)h+=sh('臉書留存')+'<div class="card">'+rv+'</div>';
-    var hk=hookBars(e);if(hk)h+=sh('前 3 秒')+'<div class="card">'+hk+'</div>';
+    h+=sh('臉書')+'<div class="tiles t0">'+
+      tl('觀看',f.views!=null?fmt(f.views):'—',e.bad.fb?'流程出錯':d3!=null?'<span class="'+(d3>0?'up':'mute')+'">'+d3txt(d3)+'</span> '+dh()+' 小時':'')+
+      tl('新粉絲',f.followsGained!=null?(f.followsGained>0?'+':'')+fmt(f.followsGained):'—')+
+      tl('平均看',pct(av),usual(av,medOf(all.map(fbAvg))))+
+      tl('第 5 秒留下',pct(s5),usual(s5,medOf(all.map(fb5))))+earnTile(e)+'</div>';
+    var rv=retView(e,epList(S.stats));if(rv)h+='<div class="card mt8">'+rv+'</div>';
     h+=sh('各平台')+grid(e)+trafficRow(e);
+    var pp=posts(e.id);if(pp.length)h+=sh('後續文章')+'<div class="list">'+pp.map(prow).join('')+'</div>';
     var n=cmCount(e);if(n)h+='<div class="sh" id="s-cm"><h2>留言</h2><span class="c">'+n+'</span></div><div id="cmBox">'+comments(e)+'</div>';
     return h;}
   function fillDetail(e,keep){var sc=$('dScroll'),top=sc.scrollTop,n=cmCount(e);
